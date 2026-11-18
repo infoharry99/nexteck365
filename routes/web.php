@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Business\BlogController;
 use App\Http\Controllers\Business\CampaignController;
 use App\Http\Controllers\Business\ContactController;
 use App\Http\Controllers\Business\ContactImportController;
@@ -65,6 +66,11 @@ Route::middleware(['auth', 'tenant'])->prefix('app')->name('business.')->group(f
     // Business Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Blog Content Engine (Date-wise, Rich Text Editor, AI Generator & Website Posting)
+    Route::resource('blogs', BlogController::class);
+    Route::post('/blogs/generate-ai', [BlogController::class, 'generateAi'])->name('blogs.generate_ai');
+    Route::patch('/blogs/{blog}/toggle-website', [BlogController::class, 'toggleWebsitePost'])->name('blogs.toggle_website');
 
     // Contact Management
     Route::resource('contacts', ContactController::class);

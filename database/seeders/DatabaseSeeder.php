@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Blog;
 use App\Models\Business;
 use App\Models\BusinessProfile;
 use App\Models\Campaign;
@@ -375,6 +376,41 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        // Date-Wise Blogs for Biz 1
+        Blog::updateOrCreate(
+            ['business_id' => $biz1->id, 'slug' => 'kubernetes-cost-optimization-2026'],
+            [
+                'user_id' => $admin1->id,
+                'title' => 'Kubernetes Multi-Cluster Cost Optimization Strategies in 2026',
+                'excerpt' => 'A hands-on teardown of cutting unmonitored cluster egress and idle pod overhead without sacrificing high availability.',
+                'content' => '<h2>The Hidden Overhead in Container Orchestration</h2><p>As modern organizations scale their Kubernetes footprints across multiple availability zones and cloud providers, cost sprawl often emerges without warning. In this guide, we dive into practical techniques to rightsize compute resources and automate cluster autoscaling.</p><h3>1. Rightsizing Resource Requests</h3><p>Setting realistic CPU and memory limits is the foundation of predictable cluster expenditures. Over-provisioning leads to idle node capacity that inflates billing.</p><blockquote>"Real efficiency comes from continuously aligning cluster allocations with actual workload demands."</blockquote><h3>2. Node Pool Optimization</h3><p>Utilizing Spot/Preemptible instances for stateless microservices can reduce infrastructure costs by up to 60%.</p>',
+                'featured_image' => 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80',
+                'published_date' => now()->format('Y-m-d'),
+                'status' => 'published',
+                'is_posted_on_website' => true,
+                'posted_on_website_at' => now()->subHours(4),
+                'ai_generated' => true,
+                'seo_keywords' => 'Kubernetes, Cloud Cost, AWS EKS, DevOps',
+            ]
+        );
+
+        Blog::updateOrCreate(
+            ['business_id' => $biz1->id, 'slug' => 'cto-playbook-fintech-cloud-architecture'],
+            [
+                'user_id' => $admin1->id,
+                'title' => 'The CTO Playbook: Engineering Resilient FinTech Cloud Architecture',
+                'excerpt' => 'How top FinTech leaders ensure 99.999% uptime while maintaining PCI-DSS and SOC2 compliance across AWS environments.',
+                'content' => '<h2>Balancing Regulatory Compliance and Release Velocity</h2><p>Financial technology platforms operate under strict regulatory standards that demand automated audits and zero-downtime deployment pipelines.</p><h3>Key Architectural Pillars</h3><ul><li>Zero-trust networking across VPC peering links</li><li>Automated immutable infrastructure deployment</li><li>Real-time threat monitoring and incident response</li></ul>',
+                'featured_image' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
+                'published_date' => now()->addDay()->format('Y-m-d'),
+                'status' => 'scheduled',
+                'is_posted_on_website' => false,
+                'posted_on_website_at' => null,
+                'ai_generated' => false,
+                'seo_keywords' => 'FinTech, Cloud Security, AWS, CTO Leadership',
+            ]
+        );
 
         // 4. Business 2: Apex B2B Growth Engine
         $biz2 = Business::firstOrCreate([

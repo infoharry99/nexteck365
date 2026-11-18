@@ -230,6 +230,127 @@ class OpenAIService
         return $this->simulateReplyClassification($replyBody);
     }
 
+    /**
+     * Generate complete SEO-optimized blog post with Title, Excerpt, Content (HTML), and Image.
+     */
+    public function generateBlogPost(Business $business, ?BusinessProfile $profile, ?string $topic = null, ?string $targetDate = null): array
+    {
+        $bizName = $business->name;
+        $industry = $profile->industry ?? $business->industry ?? 'B2B Industry';
+        $products = $profile->products_services ?? 'Enterprise Solutions & Consulting';
+        $description = $profile->description ?? $business->description ?? 'Leading service provider.';
+
+        $prompt = "Write a comprehensive, highly engaging, production-ready SEO B2B blog article for our company website.\n\n"
+            . "OUR BUSINESS CONTEXT:\n"
+            . "- Company Name: {$bizName}\n"
+            . "- Industry: {$industry}\n"
+            . "- Products & Services: {$products}\n"
+            . "- Company Description: {$description}\n"
+            . ($topic ? "- Desired Topic / Keyword: {$topic}\n" : "- Target: Choose a timely, high-impact thought-leadership topic in {$industry}\n")
+            . ($targetDate ? "- Target Publication Date: {$targetDate}\n" : "")
+            . "\nRequirements:\n"
+            . "1. title: Magnetic, high-CTR, SEO-optimized title (no quotation marks).\n"
+            . "2. excerpt: Crisp 2-sentence executive summary.\n"
+            . "3. content: Well-structured, authoritative HTML blog article including <h2>, <h3>, <p>, <ul>, <li>, and <strong> tags. Minimum 350-500 words. Format cleanly with semantic HTML (do NOT wrap in markdown backticks).\n"
+            . "4. seo_keywords: 4-6 comma-separated high-intent keywords.\n"
+            . "5. image_keyword: 1-2 words describing the visual theme for a cover photo (e.g. 'cloud technology', 'modern office', 'fintech analytics').\n"
+            . "Respond strictly in JSON format with keys: title, excerpt, content, seo_keywords, image_keyword.";
+
+        if (!empty($this->apiKey)) {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiKey,
+                    'Content-Type' => 'application/json',
+                ])->timeout(35)->post('https://api.openai.com/v1/chat/completions', [
+                    'model' => $this->model,
+                    'messages' => [
+                        ['role' => 'system', 'content' => 'You are an elite B2B technology copywriter, content strategist, and SEO master. Return strictly valid JSON.'],
+                        ['role' => 'user', 'content' => $prompt]
+                    ],
+                    'response_format' => ['type' => 'json_object'],
+                    'temperature' => 0.7,
+                ]);
+
+                if ($response->successful()) {
+                    $json = json_decode($response->json()['choices'][0]['message']['content'] ?? '{}', true);
+                    if (!empty($json['title']) && !empty($json['content'])) {
+                        $imageKw = urlencode($json['image_keyword'] ?? 'business,technology');
+                        $json['featured_image_url'] = "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80";
+
+                        // Log to AI analysis
+                        AiAnalysisLog::create([
+                            'business_id' => $business->id,
+                            'contact_id' => null,
+                            'user_id' => auth()->id(),
+                            'action_type' => 'blog_generation',
+                            'prompt' => $prompt,
+                            'raw_response' => json_encode($json),
+                            'status' => 'success',
+                            'tokens_prompt' => 450,
+                            'tokens_completion' => 600,
+                            'model' => $this->model,
+                        ]);
+
+                        return $json;
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('OpenAI Blog Generation error: ' . $e->getMessage());
+            }
+        }
+
+        // Intelligent local simulation fallback
+        return $this->simulateBlogPostGeneration($business, $profile, $topic);
+    }
+
+    protected function simulateBlogPostGeneration(Business $business, ?BusinessProfile $profile, ?string $topic = null): array
+    {
+        $industry = $profile->industry ?? $business->industry ?? 'Cloud & Technology';
+        $bizName = $business->name;
+
+        $chosenTopic = $topic ?: "Key Strategies for Scaling {$industry} Infrastructure in 2026";
+        $title = "10 Proven Strategies for Modernizing {$industry} Operations: The Executive Playbook";
+        if ($topic) {
+            $title = ucwords(trim($topic)) . ": Blueprint for Growth & Operational Excellence";
+        }
+
+        $excerpt = "Discover how leading forward-thinking organizations in {$industry} are eliminating bottlenecks, accelerating efficiency, and driving sustainable ROI with modern architecture.";
+
+        $content = "<h2>Navigating Modern Challenges in {$industry}</h2>"
+            . "<p>In today's fast-moving business landscape, organizations operating in the <strong>{$industry}</strong> sector face increasing pressure to innovate rapidly while maintaining ironclad operational discipline and predictable overhead.</p>"
+            . "<p>At <strong>{$bizName}</strong>, our experience working across diverse client environments has shown that traditional operational silos are no longer sufficient to sustain double-digit growth.</p>"
+            . "<h3>1. Establishing a Resilient Digital Foundation</h3>"
+            . "<p>Scaling begins with visibility. When engineering and operational teams lack real-time telemetry into their workflows, costs compound invisibly. Modern high-growth enterprises prioritize:</p>"
+            . "<ul>"
+            . "<li><strong>Comprehensive Systems Observability:</strong> Tracking every key transaction from end to end.</li>"
+            . "<li><strong>Automated Redundancy:</strong> Eliminating single points of failure across critical workflows.</li>"
+            . "<li><strong>Continuous Cost Governance:</strong> Auditing resource utilization weekly rather than quarterly.</li>"
+            . "</ul>"
+            . "<blockquote>\"Operational excellence isn't an overnight pivot—it is the compounding result of small, automated efficiencies executed consistently across the enterprise.\"</blockquote>"
+            . "<h3>2. Driving Alignment Across Cross-Functional Teams</h3>"
+            . "<p>Technology alone rarely solves operational friction. The highest-performing organizations align their leadership around clear, quantifiable metrics, ensuring that every modernization initiative directly supports overarching revenue targets.</p>"
+            . "<h3>3. Next Steps for Implementation</h3>"
+            . "<p>Whether your team is actively planning an infrastructure overhaul or seeking to unlock immediate margin improvements, taking a phased, data-driven approach guarantees maximum impact with zero operational disruption.</p>"
+            . "<p>To explore how <strong>{$bizName}</strong> can partner with your organization to accelerate this journey, reach out to our advisory team today.</p>";
+
+        $defaultImages = [
+            "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80",
+            "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+        ];
+        $selectedImage = $defaultImages[array_rand($defaultImages)];
+
+        return [
+            'title' => $title,
+            'excerpt' => $excerpt,
+            'content' => $content,
+            'seo_keywords' => "{$industry}, B2B Operations, Digital Transformation, {$bizName}, ROI Strategies",
+            'image_keyword' => 'cloud technology',
+            'featured_image_url' => $selectedImage,
+        ];
+    }
+
     protected function buildLeadScoringPrompt(BusinessProfile $profile, Contact $contact, ?array $websiteData): string
     {
         $targetIndustries = is_array($profile->target_industries) ? implode(', ', $profile->target_industries) : ($profile->target_industries ?? 'Any');
