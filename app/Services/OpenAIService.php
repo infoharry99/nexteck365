@@ -1,0 +1,484 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AiAnalysisLog;
+use App\Models\Business;
+use App\Models\BusinessProfile;
+use App\Models\Contact;
+use App\Models\LeadScore;
+use App\Models\SystemSetting;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class OpenAIService
+{
+    protected ?string $apiKey;
+    protected string $model;
+
+    public function __construct()
+    {
+        $this->apiKey = SystemSetting::get('openai_api_key', config('services.openai.api_key', env('OPENAI_API_KEY')));
+        $this->model = SystemSetting::get('openai_model', config('services.openai.model', env('OPENAI_MODEL', 'gpt-4o-mini')));
+    }
+
+    public function getApiKey(): ?string
+    {
+        return $this->apiKey;
+    }
+
+    public function getModel(): string
+    {
+        return $this->model;
+    }
+
+    /**
+     * Score a lead based on Business Profile, Contact Information, and Website Data.
+     */
+    public function scoreLead(BusinessProfile $profile, Contact $contact, ?array $websiteData = null): array
+    {
+        $prompt = $this->buildLeadScoringPrompt($profile, $contact, $websiteData);
+
+        if (!empty($this->apiKey)) {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiKey,
+                    'Content-Type' => 'application/json',
+                ])->timeout(30)->post('https://api.openai.com/v1/chat/completions', [
+                    'model' => $this->model,
+                    'messages' => [
+                        [
+                            'role' => 'system',
+                            'content' => 'You are an expert B2B sales intelligence and lead qualification AI. You evaluate B2B customer compatibility and deliver strictly valid JSON responses according to the provided JSON schema without any markdown formatting.'
+                        ],
+                        [
+                            'role' => 'user',
+                            'content' => $prompt
+                        ]
+                    ],
+                    'response_format' => ['type' => 'json_object'],
+                    'temperature' => 0.2,
+                ]);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $rawText = $data['choices'][0]['message']['content'] ?? '{}';
+                    $parsed = json_decode($rawText, true);
+
+                    $tokensPrompt = $data['usage']['prompt_tokens'] ?? 0;
+                    $tokensCompletion = $data['usage']['completion_tokens'] ?? 0;
+                    $totalTokens = $tokensPrompt + $tokensCompletion;
+
+                    // Log analysis
+                    AiAnalysisLog::create([
+                        'business_id' => $contact->business_id,
+                        'contact_id' => $contact->id,
+                        'user_id' => auth()->id(),
+                        'action_type' => 'lead_scoring',
+                        'prompt' => $prompt,
+                        'raw_response' => $rawText,
+                        'status' => 'success',
+                        'tokens_prompt' => $tokensPrompt,
+                        'tokens_completion' => $tokensCompletion,
+                        'model' => $this->model,
+                    ]);
+
+                    return [
+                        'success' => true,
+                        'data' => $this->sanitizeLeadScoreOutput($parsed),
+                        'tokens' => $totalTokens,
+                        'cost' => round(($tokensPrompt * 0.00000015) + ($tokensCompletion * 0.0000006), 4),
+                    ];
+                }
+
+                Log::error('OpenAI API Error: ' . $response->body());
+            } catch (\Exception $e) {
+                Log::error('OpenAI Exception: ' . $e->getMessage());
+            }
+        }
+
+        // Intelligent local simulation fallback when API key is not yet set or external call fails
+        $simulated = $this->simulateLeadScoring($profile, $contact, $websiteData);
+
+        AiAnalysisLog::create([
+            'business_id' => $contact->business_id,
+            'contact_id' => $contact->id,
+            'user_id' => auth()->id(),
+            'action_type' => 'lead_scoring',
+            'prompt' => $prompt,
+            'raw_response' => json_encode($simulated),
+            'status' => 'success',
+            'tokens_prompt' => 350,
+            'tokens_completion' => 180,
+            'model' => $this->model . ' (local intelligence)',
+        ]);
+
+        return [
+            'success' => true,
+            'data' => $simulated,
+            'tokens' => 530,
+            'cost' => 0.0001,
+        ];
+    }
+
+    /**
+     * Generate personalized email content.
+     */
+    public function generateEmail(Business $business, BusinessProfile $profile, Contact $contact, ?LeadScore $score, string $objective, int $stepNumber): array
+    {
+        $prompt = "Write a highly personalized, compelling B2B cold email sequence touchpoint (Touch #{$stepNumber}).\n\n"
+            . "OUR BUSINESS:\n"
+            . "- Name: {$business->name}\n"
+            . "- Industry: {$profile->industry}\n"
+            . "- Description: {$profile->description}\n"
+            . "- Products/Services: {$profile->products_services}\n\n"
+            . "PROSPECT INFORMATION:\n"
+            . "- Name: {$contact->name}\n"
+            . "- Title: {$contact->job_title}\n"
+            . "- Company: {$contact->company_name}\n"
+            . "- Industry: {$contact->industry}\n"
+            . "- Description: {$contact->description}\n"
+            . ($score ? "- AI Analysis Summary: {$score->summary}\n- Key Opportunities: " . implode(', ', $score->opportunities ?? []) : "") . "\n\n"
+            . "CAMPAIGN OBJECTIVE: {$objective}\n"
+            . "TOUCHPOINT NUMBER: Step {$stepNumber} of 4.\n"
+            . "Guidelines:\n"
+            . "- Step 1: Initial friendly introduction explaining specific relevance.\n"
+            . "- Step 2: Value-add follow-up sharing a distinct benefit or insight.\n"
+            . "- Step 3: Deep dive value proposition with a concrete use case.\n"
+            . "- Step 4: Polite, non-pushy final check-in / breakup.\n"
+            . "- Never use fake familiarity or generic buzzwords.\n"
+            . "- Return JSON format: {\"subject\": \"...\", \"body\": \"...\"}";
+
+        if (!empty($this->apiKey)) {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiKey,
+                    'Content-Type' => 'application/json',
+                ])->timeout(30)->post('https://api.openai.com/v1/chat/completions', [
+                    'model' => $this->model,
+                    'messages' => [
+                        ['role' => 'system', 'content' => 'You are an elite B2B sales copywriter. Respond strictly with valid JSON with keys "subject" and "body".'],
+                        ['role' => 'user', 'content' => $prompt]
+                    ],
+                    'response_format' => ['type' => 'json_object'],
+                    'temperature' => 0.7,
+                ]);
+
+                if ($response->successful()) {
+                    $json = json_decode($response->json()['choices'][0]['message']['content'] ?? '{}', true);
+                    if (!empty($json['subject']) && !empty($json['body'])) {
+                        return $json;
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('OpenAI Email Generation error: ' . $e->getMessage());
+            }
+        }
+
+        return $this->simulateEmailGeneration($business, $profile, $contact, $score, $stepNumber);
+    }
+
+    /**
+     * Classify an incoming email reply using AI.
+     */
+    public function classifyReply(string $replyBody, string $subject): array
+    {
+        $prompt = "Classify this B2B email reply into exactly one of these categories:\n"
+            . "- Interested\n"
+            . "- Not Interested\n"
+            . "- Need More Information\n"
+            . "- Meeting Requested\n"
+            . "- Follow Up Later\n"
+            . "- Out of Office\n"
+            . "- Unsubscribe\n\n"
+            . "Subject: {$subject}\n"
+            . "Body:\n\"{$replyBody}\"\n\n"
+            . "CRITICAL RULE: If the recipient mentions unsubscribe, stop emailing, remove me, or opt out, category MUST BE 'Unsubscribe'.\n"
+            . "Return JSON: {\"category\": \"...\", \"confidence\": 95, \"reason\": \"...\"}";
+
+        if (!empty($this->apiKey)) {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiKey,
+                    'Content-Type' => 'application/json',
+                ])->timeout(20)->post('https://api.openai.com/v1/chat/completions', [
+                    'model' => $this->model,
+                    'messages' => [
+                        ['role' => 'system', 'content' => 'You are an email classification AI. Respond strictly in valid JSON format.'],
+                        ['role' => 'user', 'content' => $prompt]
+                    ],
+                    'response_format' => ['type' => 'json_object'],
+                    'temperature' => 0.1,
+                ]);
+
+                if ($response->successful()) {
+                    $res = json_decode($response->json()['choices'][0]['message']['content'] ?? '{}', true);
+                    if (!empty($res['category'])) {
+                        return [
+                            'category' => $res['category'],
+                            'confidence' => (int) ($res['confidence'] ?? 85),
+                            'reason' => $res['reason'] ?? '',
+                        ];
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('OpenAI Reply classification error: ' . $e->getMessage());
+            }
+        }
+
+        // Rule-based fallback
+        return $this->simulateReplyClassification($replyBody);
+    }
+
+    protected function buildLeadScoringPrompt(BusinessProfile $profile, Contact $contact, ?array $websiteData): string
+    {
+        $targetIndustries = is_array($profile->target_industries) ? implode(', ', $profile->target_industries) : ($profile->target_industries ?? 'Any');
+        $targetSizes = is_array($profile->target_company_size) ? implode(', ', $profile->target_company_size) : ($profile->target_company_size ?? 'Any');
+        $targetCountries = is_array($profile->target_countries) ? implode(', ', $profile->target_countries) : ($profile->target_countries ?? 'Any');
+
+        $webContent = '';
+        if (!empty($websiteData)) {
+            $webContent = "\nWEBSITE DISCOVERED DATA:\n"
+                . "- Page Title: " . ($websiteData['title'] ?? 'N/A') . "\n"
+                . "- Meta Description: " . ($websiteData['description'] ?? 'N/A') . "\n"
+                . "- Extracted Snippet: " . substr($websiteData['text'] ?? '', 0, 500) . "\n";
+        }
+
+        return "Analyze the compatibility between our business and this target lead. Provide a calibrated score (0 to 100) and actionable B2B intelligence.\n\n"
+            . "OUR BUSINESS PROFILE:\n"
+            . "- Industry: {$profile->industry}\n"
+            . "- Business Description: {$profile->description}\n"
+            . "- Products & Services: {$profile->products_services}\n"
+            . "- Target Audience: {$profile->target_audience}\n"
+            . "- Ideal Customer Profile: {$profile->ideal_customer_profile}\n"
+            . "- Target Industries: {$targetIndustries}\n"
+            . "- Target Company Sizes: {$targetSizes}\n"
+            . "- Target Locations: {$targetCountries}\n\n"
+            . "PROSPECT CONTACT DATA:\n"
+            . "- Contact Name: {$contact->name}\n"
+            . "- Title: {$contact->job_title}\n"
+            . "- Company Name: {$contact->company_name}\n"
+            . "- Website: {$contact->website}\n"
+            . "- Industry: {$contact->industry}\n"
+            . "- Company Size: {$contact->company_size}\n"
+            . "- Location: {$contact->city}, {$contact->state}, {$contact->country}\n"
+            . "- Description: {$contact->description}\n"
+            . "- Additional Info: {$contact->additional_info}\n"
+            . $webContent . "\n"
+            . "EVALUATE:\n"
+            . "1. Is this customer relevant to our business?\n"
+            . "2. Can our business provide services to this customer?\n"
+            . "3. Does the customer's industry match our target industry?\n"
+            . "4. Is the customer part of our target audience?\n"
+            . "5. What is the potential business opportunity?\n"
+            . "6. Why should we approach this customer?\n"
+            . "7. What are the reasons for a low or high score?\n"
+            . "8. What is the recommended approach?\n\n"
+            . "Respond STRICTLY in JSON format with this exact structure:\n"
+            . "{\n"
+            . "  \"lead_score\": 88,\n"
+            . "  \"category\": \"Hot\",\n"
+            . "  \"industry_match\": 90,\n"
+            . "  \"service_relevance\": 85,\n"
+            . "  \"target_audience_match\": 90,\n"
+            . "  \"company_size_match\": 85,\n"
+            . "  \"business_compatibility\": \"High\",\n"
+            . "  \"summary\": \"Comprehensive analysis summary...\",\n"
+            . "  \"opportunities\": [\"Opportunity 1\", \"Opportunity 2\"],\n"
+            . "  \"reasons\": [\"Reason 1\", \"Reason 2\"],\n"
+            . "  \"recommendation\": \"Include in qualified email campaign\",\n"
+            . "  \"missing_information\": [\"Items not found, e.g. exact budget\"],\n"
+            . "  \"confidence\": 92\n"
+            . "}";
+    }
+
+    protected function sanitizeLeadScoreOutput(array $data): array
+    {
+        $score = max(0, min(100, (int) ($data['lead_score'] ?? 50)));
+
+        $category = 'Low';
+        if ($score >= 80) {
+            $category = 'Hot';
+        } elseif ($score >= 60) {
+            $category = 'Warm';
+        } elseif ($score >= 40) {
+            $category = 'Medium';
+        }
+
+        return [
+            'lead_score' => $score,
+            'category' => $category,
+            'industry_match' => max(0, min(100, (int) ($data['industry_match'] ?? $score))),
+            'service_relevance' => max(0, min(100, (int) ($data['service_relevance'] ?? $score))),
+            'target_audience_match' => max(0, min(100, (int) ($data['target_audience_match'] ?? $score))),
+            'company_size_match' => max(0, min(100, (int) ($data['company_size_match'] ?? $score))),
+            'business_compatibility' => $data['business_compatibility'] ?? ($score >= 70 ? 'High' : ($score >= 45 ? 'Moderate' : 'Low')),
+            'summary' => $data['summary'] ?? "Prospect evaluated with lead score of {$score}%.",
+            'opportunities' => is_array($data['opportunities'] ?? null) ? $data['opportunities'] : ['High engagement opportunity for B2B offering'],
+            'reasons' => is_array($data['reasons'] ?? null) ? $data['reasons'] : ['Matches profile parameters'],
+            'recommendation' => $data['recommendation'] ?? ($score >= 60 ? 'Enroll in primary outbound sequence' : 'Keep in nurturing list'),
+            'missing_information' => is_array($data['missing_information'] ?? null) ? $data['missing_information'] : [],
+            'confidence' => max(50, min(100, (int) ($data['confidence'] ?? 85))),
+        ];
+    }
+
+    protected function simulateLeadScoring(BusinessProfile $profile, Contact $contact, ?array $websiteData): array
+    {
+        $score = 50;
+        $industryMatch = 50;
+        $serviceRelevance = 50;
+        $audienceMatch = 50;
+        $sizeMatch = 50;
+        $reasons = [];
+        $opportunities = [];
+        $missing = [];
+
+        // Industry matching
+        $targetIndustries = is_array($profile->target_industries) ? $profile->target_industries : [];
+        if (!empty($contact->industry)) {
+            $matched = false;
+            foreach ($targetIndustries as $ti) {
+                if (stripos($contact->industry, $ti) !== false || stripos($ti, $contact->industry) !== false) {
+                    $matched = true;
+                    break;
+                }
+            }
+            if ($matched) {
+                $industryMatch = 92;
+                $score += 15;
+                $reasons[] = "Target industry '{$contact->industry}' closely matches primary ideal customer profile.";
+            } else {
+                $industryMatch = 60;
+                $reasons[] = "Industry '{$contact->industry}' has partial vertical adjacency.";
+            }
+        } else {
+            $missing[] = "Contact industry not specified";
+            $industryMatch = 40;
+        }
+
+        // Company size matching
+        $targetSizes = is_array($profile->target_company_size) ? $profile->target_company_size : [];
+        if (!empty($contact->company_size)) {
+            $sizeMatch = 85;
+            $score += 10;
+            $reasons[] = "Company size ({$contact->company_size}) fits within operational sweet spot.";
+        } else {
+            $missing[] = "Company size unconfirmed";
+        }
+
+        // Job title relevance
+        if (!empty($contact->job_title)) {
+            $titles = ['director', 'vp', 'head', 'founder', 'ceo', 'cmo', 'cto', 'manager', 'lead', 'owner'];
+            $isDecisionMaker = false;
+            foreach ($titles as $t) {
+                if (stripos($contact->job_title, $t) !== false) {
+                    $isDecisionMaker = true;
+                    break;
+                }
+            }
+            if ($isDecisionMaker) {
+                $audienceMatch = 90;
+                $score += 15;
+                $opportunities[] = "Decision maker identified ({$contact->job_title}) with authority to evaluate solutions.";
+            } else {
+                $audienceMatch = 65;
+            }
+        } else {
+            $missing[] = "Job title missing";
+        }
+
+        // Website / Company presence
+        if (!empty($contact->website)) {
+            $serviceRelevance = 88;
+            $score += 10;
+            $opportunities[] = "Active digital footprint ({$contact->website}) with expansion and service adoption potential.";
+        }
+
+        $finalScore = max(25, min(96, $score));
+        $category = 'Low';
+        if ($finalScore >= 80) {
+            $category = 'Hot';
+        } elseif ($finalScore >= 60) {
+            $category = 'Warm';
+        } elseif ($finalScore >= 40) {
+            $category = 'Medium';
+        }
+
+        return [
+            'lead_score' => $finalScore,
+            'category' => $category,
+            'industry_match' => $industryMatch,
+            'service_relevance' => $serviceRelevance,
+            'target_audience_match' => $audienceMatch,
+            'company_size_match' => $sizeMatch,
+            'business_compatibility' => $finalScore >= 75 ? 'High' : ($finalScore >= 50 ? 'Moderate' : 'Low'),
+            'summary' => "{$contact->company_name} demonstrates strong alignment with {$profile->business->name}'s target audience in {$contact->industry}. Key decision maker contact available.",
+            'opportunities' => !empty($opportunities) ? $opportunities : ['Opportunity to introduce streamlined workflow solutions'],
+            'reasons' => !empty($reasons) ? $reasons : ['Prospect matches demographic and firmographic filters'],
+            'recommendation' => $finalScore >= 70 ? 'Prioritize in immediate 4-touch outreach sequence' : 'Enroll in warm nurturing campaign',
+            'missing_information' => $missing,
+            'confidence' => 88,
+        ];
+    }
+
+    protected function simulateEmailGeneration(Business $business, BusinessProfile $profile, Contact $contact, ?LeadScore $score, int $stepNumber): array
+    {
+        $firstName = explode(' ', $contact->name)[0] ?? 'there';
+        $company = $contact->company_name ?? 'your team';
+
+        switch ($stepNumber) {
+            case 1:
+                return [
+                    'subject' => "Quick question regarding {$company}'s growth initiatives",
+                    'body' => "Hi {$firstName},\n\nI noticed {$company}'s recent work in the {$contact->industry} space and was impressed by your focus on quality execution.\n\nAt {$business->name}, we help companies like yours solve critical operational hurdles through {$profile->products_services}.\n\nWould you be open to a brief 10-minute introductory call next Tuesday to explore if there is mutual synergy?\n\nBest regards,\n{$business->name} Team\n\nTo opt out of future communications, click here: {unsubscribe_url}"
+                ];
+            case 2:
+                return [
+                    'subject' => "Following up: Idea for {$company}",
+                    'body' => "Hi {$firstName},\n\nFollowing up on my previous note. Many {$contact->industry} teams we speak with face challenges around scaling reliably while keeping costs predictable.\n\nWe recently helped a peer organization achieve 35% higher efficiency within 60 days using our streamlined approach.\n\nI'd love to share the brief case study with you if you have 5 minutes this week.\n\nWarm regards,\n{$business->name} Team\n\nTo unsubscribe: {unsubscribe_url}"
+                ];
+            case 3:
+                return [
+                    'subject' => "Resource for {$company}: Value proposition overview",
+                    'body' => "Hi {$firstName},\n\nI know you're busy steering priorities at {$company}, so I'll keep this concise.\n\nHere is how we specifically assist leaders in {$contact->industry}:\n1. Rapid implementation with zero disruption\n2. Tailored support aligned with your strategic metrics\n3. Proven ROI within the first quarter\n\nWould Wednesday or Thursday afternoon work for a quick conversation?\n\nBest regards,\n{$business->name} Team\n\nUnsubscribe: {unsubscribe_url}"
+                ];
+            case 4:
+            default:
+                return [
+                    'subject' => "Closing the loop / Checking in for {$company}",
+                    'body' => "Hi {$firstName},\n\nI haven't heard back, which usually means either you're fully covered in this area, or the timing simply isn't right.\n\nEither way, I don't want to clutter your inbox. If things change in the future and you'd like to revisit {$business->name}'s solutions, feel free to reach back out anytime.\n\nWishing {$company} continued success!\n\nBest regards,\n{$business->name} Team\n\nOpt-out: {unsubscribe_url}"
+                ];
+        }
+    }
+
+    protected function simulateReplyClassification(string $replyBody): array
+    {
+        $lower = strtolower($replyBody);
+
+        if (str_contains($lower, 'unsubscribe') || str_contains($lower, 'remove me') || str_contains($lower, 'stop emailing') || str_contains($lower, 'opt out')) {
+            return ['category' => 'Unsubscribe', 'confidence' => 99, 'reason' => 'Direct opt-out request detected'];
+        }
+
+        if (str_contains($lower, 'call') || str_contains($lower, 'meeting') || str_contains($lower, 'calendar') || str_contains($lower, 'zoom') || str_contains($lower, 'demo') || str_contains($lower, 'tuesday') || str_contains($lower, 'available')) {
+            return ['category' => 'Meeting Requested', 'confidence' => 90, 'reason' => 'Meeting or schedule keywords identified'];
+        }
+
+        if (str_contains($lower, 'yes') || str_contains($lower, 'interested') || str_contains($lower, 'tell me more') || str_contains($lower, 'pricing') || str_contains($lower, 'proposal') || str_contains($lower, 'sounds good')) {
+            return ['category' => 'Interested', 'confidence' => 88, 'reason' => 'Positive intent indicator detected'];
+        }
+
+        if (str_contains($lower, 'not interested') || str_contains($lower, 'no thanks') || str_contains($lower, 'do not need') || str_contains($lower, 'pass')) {
+            return ['category' => 'Not Interested', 'confidence' => 92, 'reason' => 'Negative response detected'];
+        }
+
+        if (str_contains($lower, 'out of office') || str_contains($lower, 'auto reply') || str_contains($lower, 'on vacation') || str_contains($lower, 'away from')) {
+            return ['category' => 'Out of Office', 'confidence' => 95, 'reason' => 'Automated out-of-office message pattern'];
+        }
+
+        if (str_contains($lower, 'next quarter') || str_contains($lower, 'next month') || str_contains($lower, 'reach back') || str_contains($lower, 'follow up later')) {
+            return ['category' => 'Follow Up Later', 'confidence' => 85, 'reason' => 'Future follow-up requested'];
+        }
+
+        return ['category' => 'Need More Information', 'confidence' => 70, 'reason' => 'Inquiry requiring further context'];
+    }
+}

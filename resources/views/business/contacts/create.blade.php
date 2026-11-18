@@ -1,0 +1,129 @@
+@extends('layouts.business')
+
+@section('title', 'Add New Contact')
+
+@section('content')
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Add Contact</h4>
+                <p class="text-secondary small mb-0">Create a new prospect for AI lead qualification and email sequences.</p>
+            </div>
+            <a href="{{ route('business.contacts.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Database
+            </a>
+        </div>
+
+        <form action="{{ route('business.contacts.store') }}" method="POST">
+            @csrf
+
+            <!-- Contact Basic Info -->
+            <div class="card mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-person me-2"></i>Contact Details</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Contact Person Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" placeholder="Marcus Vance" value="{{ old('name') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="email" class="form-control" placeholder="marcus@company.com" value="{{ old('email') }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Job Title</label>
+                            <input type="text" name="job_title" class="form-control" placeholder="VP of Engineering" value="{{ old('job_title') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Phone Number</label>
+                            <input type="text" name="phone" class="form-control" placeholder="+1 (555) 000-0000" value="{{ old('phone') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">LinkedIn Profile URL</label>
+                            <input type="url" name="linkedin_url" class="form-control" placeholder="https://linkedin.com/in/username" value="{{ old('linkedin_url') }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Company & Firmographic Info -->
+            <div class="card mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-building me-2"></i>Company & Firmographics (Crucial for AI Lead Scoring)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Company Name</label>
+                            <input type="text" name="company_name" class="form-control" placeholder="Acme FinTech Inc." value="{{ old('company_name') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Business Website URL</label>
+                            <input type="url" name="website" class="form-control" placeholder="https://acmefintech.com" value="{{ old('website') }}">
+                            <small class="text-muted">OpenAI will safely analyze public website meta data if provided.</small>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Industry</label>
+                            <input type="text" name="industry" class="form-control" placeholder="e.g. FinTech, Healthcare, SaaS" value="{{ old('industry') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Company Size</label>
+                            <select name="company_size" class="form-select">
+                                <option value="">Select Company Size</option>
+                                <option value="1-10 employees" {{ old('company_size') === '1-10 employees' ? 'selected' : '' }}>1-10 employees</option>
+                                <option value="11-50 employees" {{ old('company_size') === '11-50 employees' ? 'selected' : '' }}>11-50 employees</option>
+                                <option value="51-200 employees" {{ old('company_size') === '51-200 employees' ? 'selected' : '' }}>51-200 employees</option>
+                                <option value="201-500 employees" {{ old('company_size') === '201-500 employees' ? 'selected' : '' }}>201-500 employees</option>
+                                <option value="501-1000 employees" {{ old('company_size') === '501-1000 employees' ? 'selected' : '' }}>501-1000 employees</option>
+                                <option value="1000+ employees" {{ old('company_size') === '1000+ employees' ? 'selected' : '' }}>1000+ employees</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Contact Status</label>
+                            <select name="status" class="form-select" required>
+                                <option value="lead" {{ old('status', 'lead') === 'lead' ? 'selected' : '' }}>Lead</option>
+                                <option value="prospect" {{ old('status') === 'prospect' ? 'selected' : '' }}>Prospect</option>
+                                <option value="customer" {{ old('status') === 'customer' ? 'selected' : '' }}>Customer</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Country</label>
+                            <input type="text" name="country" class="form-control" placeholder="United States" value="{{ old('country') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">State / Region</label>
+                            <input type="text" name="state" class="form-control" placeholder="California" value="{{ old('state') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">City</label>
+                            <input type="text" name="city" class="form-control" placeholder="San Francisco" value="{{ old('city') }}">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Company Description</label>
+                            <textarea name="description" class="form-control" rows="2" placeholder="Brief overview of prospect business activities...">{{ old('description') }}</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Additional Notes / Information</label>
+                            <textarea name="additional_info" class="form-control" rows="2" placeholder="Any observed pain points, current tech stack, or context...">{{ old('additional_info') }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-flex justify-content-end mb-5">
+                <button type="submit" class="btn btn-primary px-5 py-2 fw-semibold">
+                    <i class="bi bi-check-lg me-1"></i> Save Contact
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
