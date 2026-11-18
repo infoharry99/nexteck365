@@ -168,9 +168,12 @@
                 <i class="bi bi-inbox-fill"></i> Reply Inbox
             </a>
 
-            <div class="nav-item-header">Content & Website</div>
+            <div class="nav-item-header">Content & Marketing</div>
             <a href="{{ route('business.blogs.index') }}" class="nav-link {{ request()->routeIs('business.blogs.*') ? 'active' : '' }}">
                 <i class="bi bi-journal-richtext"></i> Blogs (Date-Wise)
+            </a>
+            <a href="{{ route('business.social-posts.index') }}" class="nav-link {{ request()->routeIs('business.social-posts.*') ? 'active' : '' }}">
+                <i class="bi bi-share-fill"></i> Social Media Daily
             </a>
 
             <div class="nav-item-header">CRM & Analytics</div>

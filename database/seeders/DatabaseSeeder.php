@@ -15,6 +15,7 @@ use App\Models\EmailReply;
 use App\Models\EmailSequenceStep;
 use App\Models\LeadScore;
 use App\Models\Note;
+use App\Models\SocialPost;
 use App\Models\SystemSetting;
 use App\Models\Task;
 use App\Models\User;
@@ -409,6 +410,49 @@ class DatabaseSeeder extends Seeder
                 'posted_on_website_at' => null,
                 'ai_generated' => false,
                 'seo_keywords' => 'FinTech, Cloud Security, AWS, CTO Leadership',
+            ]
+        );
+
+        // Date-Wise Social Media Posts for Biz 1
+        SocialPost::firstOrCreate(
+            ['business_id' => $biz1->id, 'title' => '3 Surprising Sources of Kubernetes Cloud Waste in 2026'],
+            [
+                'user_id' => $admin1->id,
+                'caption' => "🚀 3 Surprising Sources of Kubernetes Cloud Waste in 2026\n\nIs your infrastructure spend growing faster than your active user base?\n\nHere are 3 hidden leaks we consistently uncover during cloud audits:\n\n✨ 1. Idle node allocations caused by over-conservative memory buffers.\n📊 2. Unmonitored cross-AZ data egress fees.\n💡 3. Orphaned persistent volume snapshots from decommissioned test pods.\n\nAt CloudSphere Solutions, we engineer scalable, automated cloud architecture that trims waste without sacrificing 99.999% availability.\n\n👇 Drop a comment below: What cloud provider is your team using this year?\n\n🔗 Link in bio to download our Free Cloud Audit Checklist!",
+                'scheduled_date' => now()->format('Y-m-d'),
+                'media_type' => 'image',
+                'media_url' => 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80',
+                'platforms' => ['instagram', 'facebook', 'linkedin', 'tiktok'],
+                'hashtags' => '#CloudComputing #DevOps #Kubernetes #FinOps #AWS #TechLeadership #ScaleUp',
+                'status' => 'scheduled',
+                'is_instagram_posted' => true,
+                'instagram_posted_at' => now()->subHours(2),
+                'is_facebook_posted' => true,
+                'facebook_posted_at' => now()->subHours(2),
+                'is_linkedin_posted' => false,
+                'linkedin_posted_at' => null,
+                'is_tiktok_posted' => false,
+                'tiktok_posted_at' => null,
+                'ai_generated' => true,
+            ]
+        );
+
+        SocialPost::firstOrCreate(
+            ['business_id' => $biz1->id, 'title' => 'Why SRE Automation is the Ultimate Growth Lever for Modern CTOs'],
+            [
+                'user_id' => $admin1->id,
+                'caption' => "⚡ Why SRE Automation is the Ultimate Growth Lever for Modern CTOs\n\nHigh-velocity release cadence shouldn't come with 3 AM pager duty nightmares.\n\nWhen your team automates self-healing infrastructure, your senior engineers can focus on building revenue-generating features instead of firefighting alerts.\n\n📈 99.999% uptime\n📉 45% lower mean-time-to-resolution (MTTR)\n🚀 Predictable zero-downtime canary deployments\n\nRead our comprehensive breakdown at cloudsphere.io!",
+                'scheduled_date' => now()->addDay()->format('Y-m-d'),
+                'media_type' => 'image',
+                'media_url' => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
+                'platforms' => ['instagram', 'facebook', 'linkedin', 'tiktok'],
+                'hashtags' => '#SRE #DevOpsCulture #EngineeringLeadership #CTO #AWSCloud #Infrastructure',
+                'status' => 'scheduled',
+                'is_instagram_posted' => false,
+                'is_facebook_posted' => false,
+                'is_linkedin_posted' => false,
+                'is_tiktok_posted' => false,
+                'ai_generated' => false,
             ]
         );
 

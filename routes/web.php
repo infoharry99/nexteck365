@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Business\BlogController;
+use App\Http\Controllers\Business\SocialPostController;
 use App\Http\Controllers\Business\CampaignController;
 use App\Http\Controllers\Business\ContactController;
 use App\Http\Controllers\Business\ContactImportController;
@@ -71,6 +72,11 @@ Route::middleware(['auth', 'tenant'])->prefix('app')->name('business.')->group(f
     Route::resource('blogs', BlogController::class);
     Route::post('/blogs/generate-ai', [BlogController::class, 'generateAi'])->name('blogs.generate_ai');
     Route::patch('/blogs/{blog}/toggle-website', [BlogController::class, 'toggleWebsitePost'])->name('blogs.toggle_website');
+
+    // Social Media Planner (Daily Date-wise, Multi-Platform Insta/FB/LinkedIn/TikTok, AI Generator & Mark Done)
+    Route::resource('social-posts', SocialPostController::class);
+    Route::post('/social-posts/generate-ai', [SocialPostController::class, 'generateAi'])->name('social-posts.generate_ai');
+    Route::patch('/social-posts/{social_post}/toggle-platform/{platform}', [SocialPostController::class, 'togglePlatformDone'])->name('social-posts.toggle_platform');
 
     // Contact Management
     Route::resource('contacts', ContactController::class);

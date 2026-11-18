@@ -96,6 +96,11 @@ class Business extends Model
         return $this->hasMany(Blog::class);
     }
 
+    public function socialPosts(): HasMany
+    {
+        return $this->hasMany(SocialPost::class);
+    }
+
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);
