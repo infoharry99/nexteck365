@@ -1,16 +1,16 @@
 @extends('layouts.business')
 
-@section('title', 'Social Media Daily Planner')
+@section('title', 'Social Media')
+@section('page_title', 'Daily Social Media Planner')
 
 @section('content')
 <!-- Header Row -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <h4 class="fw-bold mb-1"><i class="bi bi-share-fill text-primary me-2"></i>Daily Social Media Planner</h4>
         <p class="text-secondary small mb-0">Plan, generate with AI, and track daily posts across Instagram, Facebook, LinkedIn, and TikTok date-wise.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('business.social-posts.create') }}" class="btn btn-primary btn-sm shadow-sm">
+        <a href="{{ route('business.social-posts.create') }}" class="btn btn-navy-cta btn-sm">
             <i class="bi bi-plus-circle me-1"></i> Create Daily Post
         </a>
     </div>

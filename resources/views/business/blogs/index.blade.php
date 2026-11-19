@@ -1,16 +1,16 @@
 @extends('layouts.business')
 
-@section('title', 'Blogs (Date-Wise)')
+@section('title', 'Blogs')
+@section('page_title', 'Date-Wise Blog Management')
 
 @section('content')
 <!-- Header Row -->
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h4 class="fw-bold mb-1"><i class="bi bi-journal-richtext text-primary me-2"></i>Date-Wise Blog Management</h4>
         <p class="text-secondary small mb-0">Create, schedule, generate with AI, and track blogs uploaded to your website date-wise.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('business.blogs.create') }}" class="btn btn-primary btn-sm shadow-sm">
+        <a href="{{ route('business.blogs.create') }}" class="btn btn-navy-cta btn-sm">
             <i class="bi bi-pencil-square me-1"></i> Create Blog Post
         </a>
     </div>

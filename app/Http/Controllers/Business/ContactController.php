@@ -64,13 +64,30 @@ class ContactController extends Controller
 
         $contacts = $query->latest()->paginate(20)->withQueryString();
 
+        // Summary Metric Stats
+        $base = Contact::where('business_id', $businessId);
+        $totalCount = (clone $base)->count();
+        $hotCount = (clone $base)->whereHas('latestLeadScore', fn($q) => $q->where('category', 'Hot'))->count();
+        $warmCount = (clone $base)->whereHas('latestLeadScore', fn($q) => $q->where('category', 'Warm'))->count();
+        $pendingCount = (clone $base)->whereDoesntHave('latestLeadScore')->count();
+
         // Filter options for dropdowns
         $industries = Contact::where('business_id', $businessId)->whereNotNull('industry')->distinct()->pluck('industry');
         $countries = Contact::where('business_id', $businessId)->whereNotNull('country')->distinct()->pluck('country');
         $companySizes = Contact::where('business_id', $businessId)->whereNotNull('company_size')->distinct()->pluck('company_size');
         $tags = ContactTag::where('business_id', $businessId)->get();
 
-        return view('business.contacts.index', compact('contacts', 'industries', 'countries', 'companySizes', 'tags'));
+        return view('business.contacts.index', compact(
+            'contacts',
+            'industries',
+            'countries',
+            'companySizes',
+            'tags',
+            'totalCount',
+            'hotCount',
+            'warmCount',
+            'pendingCount'
+        ));
     }
 
     public function create()

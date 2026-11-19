@@ -1,6 +1,7 @@
 @extends('layouts.business')
 
-@section('title', 'Create Social Media Post')
+@section('title', 'Create Social Post')
+@section('page_title', 'Create Daily Social Media Post')
 
 @section('content')
 <div class="row justify-content-center">
@@ -8,10 +9,9 @@
         <!-- Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h4 class="fw-bold mb-1"><i class="bi bi-pencil-square text-primary me-2"></i>Create Daily Social Media Post</h4>
                 <p class="text-secondary small mb-0">Craft manually or generate multi-platform posts for Instagram, Facebook, LinkedIn, and TikTok using OpenAI.</p>
             </div>
-            <a href="{{ route('business.social-posts.index') }}" class="btn btn-outline-secondary btn-sm">
+            <a href="{{ route('business.social-posts.index') }}" class="btn btn-light-outline btn-sm">
                 <i class="bi bi-arrow-left me-1"></i> Back to Calendar
             </a>
         </div>
@@ -252,8 +252,8 @@
 
                     <!-- Submit Button -->
                     <div class="d-flex justify-content-end gap-2 mb-5">
-                        <a href="{{ route('business.social-posts.index') }}" class="btn btn-light">Cancel</a>
-                        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                        <a href="{{ route('business.social-posts.index') }}" class="btn btn-light-outline">Cancel</a>
+                        <button type="submit" class="btn btn-navy-cta px-4 fw-semibold">
                             <i class="bi bi-check2-circle me-1"></i> Save Social Media Post
                         </button>
                     </div>

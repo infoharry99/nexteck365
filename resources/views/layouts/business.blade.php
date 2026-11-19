@@ -4,100 +4,416 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'CRM') - {{ Auth::user()->business->name ?? 'Nexteck365' }}</title>
+    <!-- Google Font: Plus Jakarta Sans (Clean, Modern Geometric Typography) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3.3 & Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
     <style>
         :root {
             --sidebar-width: 255px;
-            --brand-primary: #4f46e5;
-            --brand-secondary: #06b6d4;
+            --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --brand-primary: #1d4ed8;
+            --brand-primary-hover: #1e40af;
+            --brand-navy-cta: #0b2341;
+            --brand-navy-cta-hover: #112e52;
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --border-subtle: #eef2f6;
+            --border-default: #e2e8f0;
+            --text-heading: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
         }
+
+        * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
+            font-family: var(--font-family);
+            background-color: var(--bg-body);
+            color: var(--text-body);
+            font-size: 0.875rem;
+            line-height: 1.5;
         }
+
+        /* Sidebar Styling (Crisp White SaaS Look from Screenshot) */
         .sidebar {
             width: var(--sidebar-width);
-            background: #090d16;
+            background: #ffffff;
             min-height: 100vh;
             position: fixed;
             top: 0;
             left: 0;
             z-index: 1000;
-            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            border-right: 1px solid var(--border-subtle);
             overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s ease-in-out;
         }
+
+        .sidebar-brand {
+            padding: 1.15rem 1.25rem;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .sidebar-brand-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            overflow: hidden;
+        }
+
+        .sidebar-logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+            border-radius: 8px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 4px rgba(29, 78, 216, 0.15);
+        }
+
+        .sidebar-search-container {
+            padding: 0.75rem 1rem 0.35rem;
+        }
+
+        .sidebar-search-box {
+            position: relative;
+            background: #f8fafc;
+            border: 1px solid var(--border-default);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0.4rem 0.75rem;
+            gap: 0.5rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .sidebar-search-box:focus-within {
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        }
+
+        .sidebar-search-box i {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .sidebar-search-box input {
+            border: none;
+            background: transparent;
+            font-size: 0.8rem;
+            color: var(--text-heading);
+            width: 100%;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .sidebar-search-box input::placeholder {
+            color: #94a3b8;
+        }
+
+        .nav-item-header {
+            padding: 0.85rem 1.15rem 0.35rem;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            color: #475569;
+            padding: 0.52rem 0.85rem;
+            margin: 0 0.65rem 2px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.15s ease-in-out;
+            text-decoration: none;
+        }
+
+        .nav-link i {
+            font-size: 1.05rem;
+            color: #64748b;
+            transition: color 0.15s ease;
+        }
+
+        .nav-link:hover {
+            color: #0f172a;
+            background: #f8fafc;
+        }
+
+        .nav-link:hover i {
+            color: #1d4ed8;
+        }
+
+        /* Active link: Clean soft blue wash & bold text */
+        .nav-link.active {
+            color: #1d4ed8;
+            background: #eff6ff;
+            font-weight: 600;
+        }
+
+        .nav-link.active i {
+            color: #1d4ed8;
+        }
+
+        /* Main Content Layout */
         .main-content {
             margin-left: var(--sidebar-width);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            background-color: var(--bg-body);
         }
-        .sidebar-brand {
-            padding: 1.25rem 1.5rem;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .nav-item-header {
-            padding: 0.85rem 1.5rem 0.25rem;
-            font-size: 0.68rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #64748b;
-            font-weight: 700;
-        }
-        .nav-link {
-            color: #94a3b8;
-            padding: 0.55rem 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-weight: 500;
-            font-size: 0.875rem;
-            border-left: 3px solid transparent;
-            transition: all 0.15s ease-in-out;
-        }
-        .nav-link:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.04);
-        }
-        .nav-link.active {
-            color: #fff;
-            background: rgba(79, 70, 229, 0.15);
-            border-left-color: #6366f1;
-            font-weight: 600;
-        }
+
+        /* Top Navbar */
         .top-navbar {
-            background: #fff;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 0.75rem 2rem;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.75rem 1.75rem;
             position: sticky;
             top: 0;
             z-index: 990;
         }
+
+        .breadcrumb-subtitle {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 500;
+            margin-bottom: 0.15rem;
+        }
+
+        .navbar-page-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            margin-bottom: 0;
+            letter-spacing: -0.01em;
+        }
+
+        /* Buttons matching the screenshots */
+        .btn-navy-cta {
+            background-color: var(--brand-navy-cta);
+            color: #ffffff;
+            border: 1px solid var(--brand-navy-cta);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.825rem;
+            padding: 0.45rem 1rem;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .btn-navy-cta:hover {
+            background-color: var(--brand-navy-cta-hover);
+            color: #ffffff;
+            border-color: var(--brand-navy-cta-hover);
+            box-shadow: 0 2px 4px rgba(11, 35, 65, 0.15);
+        }
+
+        .btn-primary {
+            background-color: var(--brand-primary);
+            border-color: var(--brand-primary);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.825rem;
+            padding: 0.45rem 1rem;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--brand-primary-hover);
+            border-color: var(--brand-primary-hover);
+        }
+
+        .btn-light-outline {
+            background-color: #ffffff;
+            border: 1px solid var(--border-default);
+            color: #334155;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.825rem;
+            padding: 0.45rem 0.95rem;
+        }
+
+        .btn-light-outline:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .user-avatar-circle {
+            width: 36px;
+            height: 36px;
+            background-color: var(--brand-navy-cta);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.03em;
+            flex-shrink: 0;
+        }
+
+        /* Cards & Metric Cards (Exact look of the screenshots) */
         .card {
-            border: 1px solid #e2e8f0;
-            border-radius: 0.875rem;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
-            background: #fff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02), 0 1px 2px rgba(15, 23, 42, 0.01);
+            background: #ffffff;
         }
+
         .stat-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 0.875rem;
-            transition: all 0.2s;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 1.25rem;
+            transition: all 0.2s ease-in-out;
+            position: relative;
         }
+
         .stat-card:hover {
-            box-shadow: 0 8px 16px -2px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.05);
             transform: translateY(-2px);
         }
+
+        .stat-card .stat-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 0.35rem;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            line-height: 1.1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card .stat-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        /* Filter Cards & Forms */
+        .filter-card {
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 1rem 1.25rem;
+        }
+
+        .form-label-filter {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
+            margin-bottom: 0.3rem;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid var(--border-default);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-heading);
+            background-color: #ffffff;
+            padding: 0.45rem 0.75rem;
+            font-family: inherit;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            outline: none;
+        }
+
+        /* Tables (Clean, crisp, with light header) */
+        .table {
+            color: var(--text-heading);
+            vertical-align: middle;
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background-color: #f8fafc;
+            color: #64748b;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.75rem 1rem;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Initial Circle Avatar for table rows */
+        .avatar-initial {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        /* Status & Category Badges */
+        .badge-pill-soft {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
         .badge-hot {
             background-color: #fee2e2;
             color: #b91c1c;
@@ -118,77 +434,128 @@
             color: #475569;
             border: 1px solid #e2e8f0;
         }
+
+        /* Notification bell pill */
+        .notification-bell-btn {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid var(--border-default);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+
+        .notification-bell-btn:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        .notification-count-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ef4444;
+            color: #ffffff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.1rem 0.35rem;
+            border-radius: 10px;
+            border: 2px solid #ffffff;
+            line-height: 1;
+        }
     </style>
 </head>
 <body>
 
-    <!-- Sidebar -->
+    <!-- Sidebar (Pure White Modern Look) -->
     <aside class="sidebar">
+        <!-- Brand Header -->
         <div class="sidebar-brand">
-            <div class="bg-primary rounded-3 p-2 text-white">
-                <i class="bi bi-cpu-fill fs-5"></i>
+            <div class="sidebar-brand-content">
+                <div class="sidebar-logo-icon">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h6 class="mb-0 fw-bold text-dark text-truncate" style="font-size: 0.95rem;">{{ Auth::user()->business->name ?? 'Nexteck365' }}</h6>
+                    <span class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.04em;">Business Admin</span>
+                </div>
             </div>
-            <div class="overflow-hidden">
-                <h6 class="mb-0 fw-bold text-white text-truncate">{{ Auth::user()->business->name ?? 'CRM Suite' }}</h6>
-                <span class="badge bg-success-subtle text-success small" style="font-size: 0.65rem;">TENANT ACTIVE</span>
+            <a href="{{ route('business.profile.edit') }}" class="text-secondary p-1" title="Profile Settings">
+                <i class="bi bi-box-arrow-up-right small"></i>
+            </a>
+        </div>
+
+        <!-- Real-time Interactive Sidebar Search -->
+        <div class="sidebar-search-container">
+            <div class="sidebar-search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="sidebarSearchInput" placeholder="Search menu..." oninput="filterSidebarMenu(this.value)">
             </div>
         </div>
 
-        <nav class="py-2">
+        <!-- Navigation Menu -->
+        <nav class="py-1 flex-grow-1" id="sidebarNav">
             <div class="nav-item-header">Overview</div>
-            <a href="{{ route('business.dashboard') }}" class="nav-link {{ request()->routeIs('business.dashboard') ? 'active' : '' }}">
-                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            <a href="{{ route('business.dashboard') }}" class="nav-link {{ request()->routeIs('business.dashboard') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-grid-1x2-fill"></i> <span>Dashboard</span>
             </a>
-            <a href="{{ route('business.profile.edit') }}" class="nav-link {{ request()->routeIs('business.profile.*') ? 'active' : '' }}">
-                <i class="bi bi-briefcase-fill"></i> Business Profile
+            <a href="{{ route('business.profile.edit') }}" class="nav-link {{ request()->routeIs('business.profile.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-briefcase-fill"></i> <span>Business Profile</span>
             </a>
 
             <div class="nav-item-header">Prospect Intelligence</div>
-            <a href="{{ route('business.contacts.index') }}" class="nav-link {{ request()->routeIs('business.contacts.*') ? 'active' : '' }}">
-                <i class="bi bi-people-fill"></i> Contacts Database
+            <a href="{{ route('business.contacts.index') }}" class="nav-link {{ request()->routeIs('business.contacts.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-people-fill"></i> <span>Contacts Database</span>
             </a>
-            <a href="{{ route('business.imports.index') }}" class="nav-link {{ request()->routeIs('business.imports.*') ? 'active' : '' }}">
-                <i class="bi bi-file-earmark-spreadsheet-fill"></i> Import Contacts
+            <a href="{{ route('business.imports.index') }}" class="nav-link {{ request()->routeIs('business.imports.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-file-earmark-spreadsheet-fill"></i> <span>Import Contacts</span>
             </a>
-            <a href="{{ route('business.scoring.index') }}" class="nav-link {{ request()->routeIs('business.scoring.*') ? 'active' : '' }}">
-                <i class="bi bi-magic"></i> AI Lead Scoring
+            <a href="{{ route('business.scoring.index') }}" class="nav-link {{ request()->routeIs('business.scoring.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-magic"></i> <span>AI Lead Scoring</span>
+                <span class="badge bg-primary-subtle text-primary ms-auto" style="font-size: 0.65rem;">AI</span>
             </a>
-            <a href="{{ route('business.interested.index') }}" class="nav-link {{ request()->routeIs('business.interested.*') ? 'active' : '' }}">
-                <i class="bi bi-fire text-danger"></i> Interested Leads
+            <a href="{{ route('business.interested.index') }}" class="nav-link {{ request()->routeIs('business.interested.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-fire text-danger"></i> <span>Interested Leads</span>
             </a>
 
             <div class="nav-item-header">Outreach & Campaigns</div>
-            <a href="{{ route('business.campaigns.index') }}" class="nav-link {{ request()->routeIs('business.campaigns.*') ? 'active' : '' }}">
-                <i class="bi bi-send-fill"></i> Email Campaigns
+            <a href="{{ route('business.campaigns.index') }}" class="nav-link {{ request()->routeIs('business.campaigns.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-send-fill"></i> <span>Email Campaigns</span>
             </a>
-            <a href="{{ route('business.accounts.index') }}" class="nav-link {{ request()->routeIs('business.accounts.*') ? 'active' : '' }}">
-                <i class="bi bi-envelope-at-fill"></i> Sending Accounts
+            <a href="{{ route('business.accounts.index') }}" class="nav-link {{ request()->routeIs('business.accounts.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-envelope-at-fill"></i> <span>Sending Accounts</span>
             </a>
-            <a href="{{ route('business.inbox.index') }}" class="nav-link {{ request()->routeIs('business.inbox.*') ? 'active' : '' }}">
-                <i class="bi bi-inbox-fill"></i> Reply Inbox
+            <a href="{{ route('business.inbox.index') }}" class="nav-link {{ request()->routeIs('business.inbox.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-inbox-fill"></i> <span>Reply Inbox</span>
             </a>
 
             <div class="nav-item-header">Content & Marketing</div>
-            <a href="{{ route('business.blogs.index') }}" class="nav-link {{ request()->routeIs('business.blogs.*') ? 'active' : '' }}">
-                <i class="bi bi-journal-richtext"></i> Blogs (Date-Wise)
+            <a href="{{ route('business.blogs.index') }}" class="nav-link {{ request()->routeIs('business.blogs.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-journal-richtext"></i> <span>Blogs (Date-Wise)</span>
             </a>
-            <a href="{{ route('business.social-posts.index') }}" class="nav-link {{ request()->routeIs('business.social-posts.*') ? 'active' : '' }}">
-                <i class="bi bi-share-fill"></i> Social Media Daily
+            <a href="{{ route('business.social-posts.index') }}" class="nav-link {{ request()->routeIs('business.social-posts.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-share-fill"></i> <span>Social Media Daily</span>
             </a>
 
             <div class="nav-item-header">CRM & Analytics</div>
-            <a href="{{ route('business.tasks.index') }}" class="nav-link {{ request()->routeIs('business.tasks.*') ? 'active' : '' }}">
-                <i class="bi bi-check2-square"></i> Tasks & Follow-ups
+            <a href="{{ route('business.tasks.index') }}" class="nav-link {{ request()->routeIs('business.tasks.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-check2-square"></i> <span>Tasks & Follow-ups</span>
             </a>
-            <a href="{{ route('business.reports.index') }}" class="nav-link {{ request()->routeIs('business.reports.*') ? 'active' : '' }}">
-                <i class="bi bi-bar-chart-line-fill"></i> Campaign Reports
+            <a href="{{ route('business.reports.index') }}" class="nav-link {{ request()->routeIs('business.reports.*') ? 'active' : '' }}" data-menu-item>
+                <i class="bi bi-bar-chart-line-fill"></i> <span>Campaign Reports</span>
             </a>
 
-            <div class="nav-item-header">Account</div>
+            <div class="nav-item-header">Session</div>
             <form action="{{ route('logout') }}" method="POST" class="px-3 py-2">
                 @csrf
-                <button type="submit" class="btn btn-outline-danger btn-sm w-100 text-start">
-                    <i class="bi bi-box-arrow-left me-2"></i> Sign Out
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100 text-start d-flex align-items-center gap-2 rounded-2" style="font-size: 0.8rem; font-weight: 600;">
+                    <i class="bi bi-box-arrow-left"></i> Sign Out
                 </button>
             </form>
         </nav>
@@ -196,35 +563,47 @@
 
     <!-- Main Content Area -->
     <div class="main-content">
-        <!-- Top Navbar -->
-        <header class="top-navbar d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-3">
-                <span class="badge bg-dark text-white px-3 py-2 rounded-pill">
-                    <i class="bi bi-building me-1 text-primary"></i> {{ Auth::user()->business->name ?? 'Business Workspace' }}
-                </span>
-                <span class="text-secondary small d-none d-md-inline">
-                    <i class="bi bi-shield-check text-success me-1"></i> Isolated Multi-Tenant Workspace #{{ Auth::user()->business_id }}
-                </span>
+        <!-- Top Navbar (Matching the Header in Screenshot) -->
+        <header class="top-navbar d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <!-- Left Header: Breadcrumb & Title -->
+            <div>
+                <div class="breadcrumb-subtitle">
+                    Dashboard / @yield('title', 'Overview')
+                </div>
+                <h1 class="navbar-page-title">
+                    @yield('page_title', View::yieldContent('title', 'Dashboard'))
+                </h1>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
-                <a href="{{ route('business.contacts.create') }}" class="btn btn-outline-primary btn-sm rounded-pill">
-                    <i class="bi bi-plus-lg me-1"></i> Add Contact
-                </a>
-                <a href="{{ route('business.campaigns.create') }}" class="btn btn-primary btn-sm rounded-pill shadow-sm">
-                    <i class="bi bi-rocket-takeoff me-1"></i> New Campaign
+            <!-- Right Header: Utility & Action Buttons -->
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <!-- Workspace Pill -->
+                <div class="btn-light-outline py-1 px-3 d-flex align-items-center gap-2 small">
+                    <i class="bi bi-building text-primary"></i>
+                    <span class="fw-semibold">{{ Str::limit(Auth::user()->business->name ?? 'Workspace', 22) }}</span>
+                </div>
+
+                <!-- Notification Bell -->
+                <a href="{{ route('business.inbox.index') }}" class="notification-bell-btn" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                    <span class="notification-count-badge">3</span>
                 </a>
 
-                <div class="dropdown ms-2">
-                    <button class="btn btn-light btn-sm dropdown-toggle d-flex align-items-center gap-2 border rounded-pill px-3" type="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle text-primary"></i>
-                        <span class="fw-semibold">{{ Auth::user()->name }}</span>
+                <!-- User Profile Avatar Pill -->
+                <div class="dropdown">
+                    <button class="btn btn-light-outline py-1 px-2 d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <div class="user-avatar-circle">
+                            {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+                        </div>
+                        <div class="text-start d-none d-md-block pe-1">
+                            <div class="fw-bold text-dark text-uppercase line-height-1" style="font-size: 0.78rem;">{{ Auth::user()->name }}</div>
+                            <div class="text-muted text-uppercase" style="font-size: 0.65rem; font-weight: 700;">BUSINESS ADMIN</div>
+                        </div>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><h6 class="dropdown-header">{{ Auth::user()->email }}</h6></li>
-                        <li><span class="dropdown-item-text text-muted small">Business Admin</span></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ route('business.profile.edit') }}"><i class="bi bi-gear me-2"></i>Business Profile</a></li>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="font-size: 0.85rem;">
+                        <li><h6 class="dropdown-header text-uppercase" style="font-size: 0.7rem;">{{ Auth::user()->email }}</h6></li>
+                        <li><a class="dropdown-item" href="{{ route('business.profile.edit') }}"><i class="bi bi-briefcase me-2 text-primary"></i>Business Profile</a></li>
+                        <li><a class="dropdown-item" href="{{ route('business.dashboard') }}"><i class="bi bi-grid me-2 text-secondary"></i>Dashboard</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form action="{{ route('logout') }}" method="POST">
@@ -236,27 +615,35 @@
                         </li>
                     </ul>
                 </div>
+
+                <!-- Action CTA Buttons (From Screenshot) -->
+                <a href="{{ route('business.contacts.create') }}" class="btn btn-light-outline">
+                    <i class="bi bi-person-plus me-1"></i> Add Contact
+                </a>
+                <a href="{{ route('business.campaigns.create') }}" class="btn btn-navy-cta">
+                    <i class="bi bi-plus-lg me-1"></i> New Campaign
+                </a>
             </div>
         </header>
 
         <!-- Main Body Content -->
         <main class="p-4 flex-grow-1">
             @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert" style="border-radius: 8px;">
                     <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
 
             @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert" style="border-radius: 8px;">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
 
             @if(session('info'))
-                <div class="alert alert-info alert-dismissible fade show border-0 shadow-sm" role="alert">
+                <div class="alert alert-info alert-dismissible fade show border-0 shadow-sm" role="alert" style="border-radius: 8px;">
                     <i class="bi bi-info-circle-fill me-2"></i>{{ session('info') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
@@ -265,12 +652,45 @@
             @yield('content')
         </main>
 
-        <footer class="bg-white border-top py-3 px-4 text-secondary small text-center">
-            &copy; {{ date('Y') }} {{ Auth::user()->business->name ?? 'Nexteck365' }} &bull; Powered by Nexteck365 AI Lead Intelligence Engine
+        <!-- Footer -->
+        <footer class="bg-white border-top py-3 px-4 text-muted small text-center" style="border-color: var(--border-subtle) !important;">
+            &copy; {{ date('Y') }} {{ Auth::user()->business->name ?? 'Nexteck365' }} &middot; AI-Powered Multi-Business Lead Generation & Email Automation CRM.
         </footer>
     </div>
 
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Real-time Sidebar Search Filter
+        function filterSidebarMenu(query) {
+            query = query.toLowerCase().trim();
+            const items = document.querySelectorAll('#sidebarNav [data-menu-item]');
+            const headers = document.querySelectorAll('#sidebarNav .nav-item-header');
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (!query || text.includes(query)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Toggle category headers if all children are hidden
+            headers.forEach(header => {
+                let nextElem = header.nextElementSibling;
+                let hasVisible = false;
+                while (nextElem && !nextElem.classList.contains('nav-item-header')) {
+                    if (nextElem.matches('[data-menu-item]') && nextElem.style.display !== 'none') {
+                        hasVisible = true;
+                        break;
+                    }
+                    nextElem = nextElem.nextElementSibling;
+                }
+                header.style.display = (hasVisible || !query) ? 'block' : 'none';
+            });
+        }
+    </script>
     @yield('scripts')
 </body>
 </html>
