@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\CpanelSetupController;
 use App\Http\Controllers\Business\BlogController;
 use App\Http\Controllers\Business\SocialPostController;
 use App\Http\Controllers\Business\CampaignController;
@@ -35,6 +36,26 @@ Route::get('/', function () {
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// cPanel & Web-Based Artisan Setup & Migration Routes
+Route::prefix('cpanel-setup')->name('cpanel.')->group(function () {
+    Route::get('/', [CpanelSetupController::class, 'index'])->name('index');
+    Route::post('/migrate', [CpanelSetupController::class, 'migrate'])->name('migrate');
+    Route::post('/seed', [CpanelSetupController::class, 'seed'])->name('seed');
+    Route::post('/migrate-seed', [CpanelSetupController::class, 'migrateAndSeed'])->name('migrate_seed');
+    Route::post('/storage-link', [CpanelSetupController::class, 'storageLink'])->name('storage_link');
+    Route::post('/key-generate', [CpanelSetupController::class, 'keyGenerate'])->name('key_generate');
+    Route::post('/clear-cache', [CpanelSetupController::class, 'clearCache'])->name('clear_cache');
+    Route::post('/optimize', [CpanelSetupController::class, 'optimize'])->name('optimize');
+
+    // GET shortcuts for instant browser visits on cPanel without forms
+    Route::get('/migrate', [CpanelSetupController::class, 'migrate']);
+    Route::get('/seed', [CpanelSetupController::class, 'seed']);
+    Route::get('/migrate-seed', [CpanelSetupController::class, 'migrateAndSeed']);
+    Route::get('/storage-link', [CpanelSetupController::class, 'storageLink']);
+    Route::get('/clear-cache', [CpanelSetupController::class, 'clearCache']);
+    Route::get('/optimize', [CpanelSetupController::class, 'optimize']);
+});
 
 // Public Email Tracking & Opt-Out Routes
 Route::prefix('tracking')->group(function () {
