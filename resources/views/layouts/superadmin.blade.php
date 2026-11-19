@@ -15,6 +15,7 @@
     <style>
         :root {
             --sidebar-width: 255px;
+            --sidebar-collapsed-width: 70px;
             --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             --brand-primary: #1d4ed8;
             --brand-primary-hover: #1e40af;
@@ -39,30 +40,34 @@
             color: var(--text-body);
             font-size: 0.875rem;
             line-height: 1.5;
+            overflow-x: hidden;
         }
 
         .sidebar {
             width: var(--sidebar-width);
+            height: 100vh;
+            max-height: 100vh;
             background: #ffffff;
-            min-height: 100vh;
             position: fixed;
             top: 0;
             left: 0;
-            z-index: 1000;
+            z-index: 1050;
             border-right: 1px solid var(--border-subtle);
-            overflow-y: auto;
             display: flex;
             flex-direction: column;
-            transition: all 0.2s ease-in-out;
+            overflow: hidden;
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
         }
 
         .sidebar-brand {
-            padding: 1.15rem 1.25rem;
+            padding: 1.1rem 1.15rem;
             background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            height: 64px;
         }
 
         .sidebar-brand-content {
@@ -70,6 +75,7 @@
             align-items: center;
             gap: 0.75rem;
             overflow: hidden;
+            min-width: 0;
         }
 
         .sidebar-logo-icon {
@@ -85,8 +91,34 @@
             flex-shrink: 0;
         }
 
+        .sidebar-brand-text {
+            min-width: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .sidebar-toggle-btn {
+            background: transparent;
+            border: 1px solid var(--border-default);
+            border-radius: 6px;
+            color: #64748b;
+            padding: 0.25rem 0.45rem;
+            line-height: 1;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .sidebar-toggle-btn:hover {
+            background: #f8fafc;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+
         .sidebar-search-container {
-            padding: 0.75rem 1rem 0.35rem;
+            padding: 0.75rem 0.85rem 0.35rem;
+            flex-shrink: 0;
+            transition: opacity 0.2s ease;
         }
 
         .sidebar-search-box {
@@ -121,6 +153,29 @@
             font-family: inherit;
         }
 
+        .sidebar-nav-scroll {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-top: 0.25rem;
+            padding-bottom: 3.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .sidebar-nav-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-nav-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-nav-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
         .nav-item-header {
             padding: 0.85rem 1.15rem 0.35rem;
             font-size: 0.68rem;
@@ -128,6 +183,7 @@
             letter-spacing: 0.06em;
             color: #94a3b8;
             font-weight: 700;
+            white-space: nowrap;
         }
 
         .nav-link {
@@ -137,16 +193,18 @@
             border-radius: 8px;
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.75rem;
             font-weight: 500;
             font-size: 0.85rem;
             transition: all 0.15s ease-in-out;
             text-decoration: none;
+            white-space: nowrap;
         }
 
         .nav-link i {
-            font-size: 1.05rem;
+            font-size: 1.1rem;
             color: #64748b;
+            flex-shrink: 0;
         }
 
         .nav-link:hover {
@@ -164,12 +222,68 @@
             color: #1d4ed8;
         }
 
+        /* Collapsed Sidebar State & Hover Auto-Expand */
+        body.sidebar-collapsed .sidebar {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        body.sidebar-collapsed .main-content {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        body.sidebar-collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 1.1rem 0.5rem;
+        }
+
+        body.sidebar-collapsed .sidebar-brand-text,
+        body.sidebar-collapsed .sidebar-search-container,
+        body.sidebar-collapsed .nav-item-header,
+        body.sidebar-collapsed .nav-link span,
+        body.sidebar-collapsed .sidebar-signout-text {
+            display: none !important;
+        }
+
+        body.sidebar-collapsed .nav-link {
+            justify-content: center;
+            padding: 0.65rem 0;
+            margin: 0 0.5rem 3px;
+        }
+
+        body.sidebar-collapsed .sidebar:hover {
+            width: var(--sidebar-width);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+        }
+
+        body.sidebar-collapsed .sidebar:hover .sidebar-brand {
+            justify-content: space-between;
+            padding: 1.1rem 1.15rem;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .sidebar-brand-text,
+        body.sidebar-collapsed .sidebar:hover .sidebar-search-container,
+        body.sidebar-collapsed .sidebar:hover .nav-item-header {
+            display: block !important;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .nav-link span,
+        body.sidebar-collapsed .sidebar:hover .sidebar-signout-text {
+            display: inline-block !important;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .nav-link {
+            justify-content: flex-start;
+            padding: 0.52rem 0.85rem;
+            margin: 0 0.65rem 2px;
+        }
+
         .main-content {
             margin-left: var(--sidebar-width);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             background-color: var(--bg-body);
+            transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .top-navbar {
@@ -179,6 +293,7 @@
             position: sticky;
             top: 0;
             z-index: 990;
+            min-height: 64px;
         }
 
         .breadcrumb-subtitle {
@@ -288,17 +403,20 @@
 <body>
 
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="superadminSidebar">
         <div class="sidebar-brand">
             <div class="sidebar-brand-content">
                 <div class="sidebar-logo-icon">
                     <i class="bi bi-shield-lock-fill"></i>
                 </div>
-                <div>
+                <div class="sidebar-brand-text overflow-hidden">
                     <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.95rem;">Nexteck365</h6>
                     <span class="text-danger fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.05em;">SUPER ADMIN</span>
                 </div>
             </div>
+            <button type="button" class="sidebar-toggle-btn" id="superadminCollapseBtn" title="Toggle Sidebar" onclick="toggleSuperadminSidebar()">
+                <i class="bi bi-layout-sidebar-inset" id="superadminToggleIcon"></i>
+            </button>
         </div>
 
         <div class="sidebar-search-container">
@@ -308,49 +426,56 @@
             </div>
         </div>
 
-        <nav class="py-1 flex-grow-1" id="superadminNav">
-            <div class="nav-item-header">Platform Intelligence</div>
-            <a href="{{ route('superadmin.dashboard') }}" class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-speedometer2"></i> <span>Global Dashboard</span>
-            </a>
+        <div class="sidebar-nav-scroll">
+            <nav class="py-1" id="superadminNav">
+                <div class="nav-item-header">Platform Intelligence</div>
+                <a href="{{ route('superadmin.dashboard') }}" class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}" data-menu-item title="Global Dashboard">
+                    <i class="bi bi-speedometer2"></i> <span>Global Dashboard</span>
+                </a>
 
-            <div class="nav-item-header">Tenant Management</div>
-            <a href="{{ route('superadmin.businesses.index') }}" class="nav-link {{ request()->routeIs('superadmin.businesses.index') || request()->routeIs('superadmin.businesses.show') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-buildings"></i> <span>Registered Businesses</span>
-            </a>
-            <a href="{{ route('superadmin.businesses.create') }}" class="nav-link {{ request()->routeIs('superadmin.businesses.create') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-plus-circle"></i> <span>Register Business</span>
-            </a>
+                <div class="nav-item-header">Tenant Management</div>
+                <a href="{{ route('superadmin.businesses.index') }}" class="nav-link {{ request()->routeIs('superadmin.businesses.index') || request()->routeIs('superadmin.businesses.show') ? 'active' : '' }}" data-menu-item title="Registered Businesses">
+                    <i class="bi bi-buildings"></i> <span>Registered Businesses</span>
+                </a>
+                <a href="{{ route('superadmin.businesses.create') }}" class="nav-link {{ request()->routeIs('superadmin.businesses.create') ? 'active' : '' }}" data-menu-item title="Register Business">
+                    <i class="bi bi-plus-circle"></i> <span>Register Business</span>
+                </a>
 
-            <div class="nav-item-header">Monitoring & Infrastructure</div>
-            <a href="{{ route('superadmin.campaigns.index') }}" class="nav-link {{ request()->routeIs('superadmin.campaigns.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-send-check"></i> <span>Platform Campaigns</span>
-            </a>
-            <a href="{{ route('superadmin.settings.index') }}" class="nav-link {{ request()->routeIs('superadmin.settings.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-sliders"></i> <span>AI & Global Settings</span>
-            </a>
+                <div class="nav-item-header">Monitoring & Infrastructure</div>
+                <a href="{{ route('superadmin.campaigns.index') }}" class="nav-link {{ request()->routeIs('superadmin.campaigns.*') ? 'active' : '' }}" data-menu-item title="Platform Campaigns">
+                    <i class="bi bi-send-check"></i> <span>Platform Campaigns</span>
+                </a>
+                <a href="{{ route('superadmin.settings.index') }}" class="nav-link {{ request()->routeIs('superadmin.settings.*') ? 'active' : '' }}" data-menu-item title="AI & Global Settings">
+                    <i class="bi bi-sliders"></i> <span>AI & Global Settings</span>
+                </a>
 
-            <div class="nav-item-header">Session</div>
-            <form action="{{ route('logout') }}" method="POST" class="px-3 py-2">
-                @csrf
-                <button type="submit" class="btn btn-outline-danger btn-sm w-100 text-start d-flex align-items-center gap-2 rounded-2" style="font-size: 0.8rem; font-weight: 600;">
-                    <i class="bi bi-box-arrow-left"></i> Sign Out
-                </button>
-            </form>
-        </nav>
+                <div class="nav-item-header">Session</div>
+                <form action="{{ route('logout') }}" method="POST" class="px-3 py-2">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 text-start d-flex align-items-center gap-2 rounded-2" style="font-size: 0.8rem; font-weight: 600;" title="Sign Out">
+                        <i class="bi bi-box-arrow-left"></i> <span class="sidebar-signout-text">Sign Out</span>
+                    </button>
+                </form>
+            </nav>
+        </div>
     </aside>
 
     <!-- Main Content Area -->
     <div class="main-content">
         <!-- Top Navbar -->
         <header class="top-navbar d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-                <div class="breadcrumb-subtitle">
-                    Platform / @yield('title', 'Overview')
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-light-outline btn-sm p-1 px-2 d-flex align-items-center justify-content-center" id="navbarSuperadminToggle" title="Toggle Sidebar Menu" onclick="toggleSuperadminSidebar()">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <div>
+                    <div class="breadcrumb-subtitle">
+                        Platform / @yield('title', 'Overview')
+                    </div>
+                    <h1 class="navbar-page-title">
+                        @yield('page_title', View::yieldContent('title', 'Platform Management'))
+                    </h1>
                 </div>
-                <h1 class="navbar-page-title">
-                    @yield('page_title', View::yieldContent('title', 'Platform Management'))
-                </h1>
             </div>
 
             <div class="d-flex align-items-center gap-2">
@@ -418,6 +543,33 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        function toggleSuperadminSidebar() {
+            const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('superadmin_sidebar_collapsed', isCollapsed ? 'true' : 'false');
+            updateSuperadminToggleIcon(isCollapsed);
+        }
+
+        function updateSuperadminToggleIcon(isCollapsed) {
+            const icon = document.getElementById('superadminToggleIcon');
+            if (icon) {
+                if (isCollapsed) {
+                    icon.classList.remove('bi-layout-sidebar-inset');
+                    icon.classList.add('bi-layout-sidebar');
+                } else {
+                    icon.classList.remove('bi-layout-sidebar');
+                    icon.classList.add('bi-layout-sidebar-inset');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedState = localStorage.getItem('superadmin_sidebar_collapsed');
+            if (savedState === 'true') {
+                document.body.classList.add('sidebar-collapsed');
+                updateSuperadminToggleIcon(true);
+            }
+        });
+
         function filterSuperadminMenu(query) {
             query = query.toLowerCase().trim();
             const items = document.querySelectorAll('#superadminNav [data-menu-item]');

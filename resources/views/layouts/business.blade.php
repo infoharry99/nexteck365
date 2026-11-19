@@ -17,6 +17,7 @@
     <style>
         :root {
             --sidebar-width: 255px;
+            --sidebar-collapsed-width: 70px;
             --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             --brand-primary: #1d4ed8;
             --brand-primary-hover: #1e40af;
@@ -42,31 +43,36 @@
             color: var(--text-body);
             font-size: 0.875rem;
             line-height: 1.5;
+            overflow-x: hidden;
         }
 
-        /* Sidebar Styling (Crisp White SaaS Look from Screenshot) */
+        /* Fixed Sidebar Architecture with Guaranteed Internal Scroll */
         .sidebar {
             width: var(--sidebar-width);
+            height: 100vh;
+            max-height: 100vh;
             background: #ffffff;
-            min-height: 100vh;
             position: fixed;
             top: 0;
             left: 0;
-            z-index: 1000;
+            z-index: 1050;
             border-right: 1px solid var(--border-subtle);
-            overflow-y: auto;
             display: flex;
             flex-direction: column;
-            transition: all 0.2s ease-in-out;
+            overflow: hidden;
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
         }
 
+        /* Fixed Top Header within Sidebar */
         .sidebar-brand {
-            padding: 1.15rem 1.25rem;
+            padding: 1.1rem 1.15rem;
             background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            height: 64px;
         }
 
         .sidebar-brand-content {
@@ -74,6 +80,7 @@
             align-items: center;
             gap: 0.75rem;
             overflow: hidden;
+            min-width: 0;
         }
 
         .sidebar-logo-icon {
@@ -90,8 +97,35 @@
             box-shadow: 0 2px 4px rgba(29, 78, 216, 0.15);
         }
 
+        .sidebar-brand-text {
+            min-width: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .sidebar-toggle-btn {
+            background: transparent;
+            border: 1px solid var(--border-default);
+            border-radius: 6px;
+            color: #64748b;
+            padding: 0.25rem 0.45rem;
+            line-height: 1;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .sidebar-toggle-btn:hover {
+            background: #f8fafc;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+
+        /* Search Box in Sidebar */
         .sidebar-search-container {
-            padding: 0.75rem 1rem 0.35rem;
+            padding: 0.75rem 0.85rem 0.35rem;
+            flex-shrink: 0;
+            transition: opacity 0.2s ease;
         }
 
         .sidebar-search-box {
@@ -127,8 +161,32 @@
             font-family: inherit;
         }
 
-        .sidebar-search-box input::placeholder {
-            color: #94a3b8;
+        /* Dedicated Scrollable Menu Container (Guaranteed Scroll!) */
+        .sidebar-nav-scroll {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-top: 0.25rem;
+            padding-bottom: 3.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .sidebar-nav-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-nav-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-nav-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .sidebar-nav-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
 
         .nav-item-header {
@@ -138,6 +196,7 @@
             letter-spacing: 0.06em;
             color: #94a3b8;
             font-weight: 700;
+            white-space: nowrap;
         }
 
         .nav-link {
@@ -147,16 +206,18 @@
             border-radius: 8px;
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.75rem;
             font-weight: 500;
             font-size: 0.85rem;
             transition: all 0.15s ease-in-out;
             text-decoration: none;
+            white-space: nowrap;
         }
 
         .nav-link i {
-            font-size: 1.05rem;
+            font-size: 1.1rem;
             color: #64748b;
+            flex-shrink: 0;
             transition: color 0.15s ease;
         }
 
@@ -169,7 +230,7 @@
             color: #1d4ed8;
         }
 
-        /* Active link: Clean soft blue wash & bold text */
+        /* Active Nav Link: Soft Blue Pill */
         .nav-link.active {
             color: #1d4ed8;
             background: #eff6ff;
@@ -180,6 +241,87 @@
             color: #1d4ed8;
         }
 
+        /* ====================================================
+           COLLAPSED SIDEBAR STATE & HOVER AUTO-EXPAND BEHAVIOR
+           ==================================================== */
+        body.sidebar-collapsed .sidebar {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        body.sidebar-collapsed .main-content {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        body.sidebar-collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 1.1rem 0.5rem;
+        }
+
+        body.sidebar-collapsed .sidebar-brand-text,
+        body.sidebar-collapsed .sidebar-search-container,
+        body.sidebar-collapsed .nav-item-header,
+        body.sidebar-collapsed .nav-link span,
+        body.sidebar-collapsed .nav-link .badge,
+        body.sidebar-collapsed .sidebar-signout-text {
+            display: none !important;
+        }
+
+        body.sidebar-collapsed .nav-link {
+            justify-content: center;
+            padding: 0.65rem 0;
+            margin: 0 0.5rem 3px;
+        }
+
+        body.sidebar-collapsed .nav-link i {
+            font-size: 1.25rem;
+            margin: 0;
+        }
+
+        /* HOVER AUTO-EXPAND WHEN COLLAPSED */
+        body.sidebar-collapsed .sidebar:hover {
+            width: var(--sidebar-width);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+        }
+
+        body.sidebar-collapsed .sidebar:hover .sidebar-brand {
+            justify-content: space-between;
+            padding: 1.1rem 1.15rem;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .sidebar-brand-text {
+            display: block !important;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .sidebar-search-container {
+            display: block !important;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .nav-item-header {
+            display: block !important;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .nav-link span {
+            display: inline-block !important;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .nav-link .badge {
+            display: inline-block !important;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .sidebar-signout-text {
+            display: inline-block !important;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .nav-link {
+            justify-content: flex-start;
+            padding: 0.52rem 0.85rem;
+            margin: 0 0.65rem 2px;
+        }
+
+        body.sidebar-collapsed .sidebar:hover .nav-link i {
+            font-size: 1.1rem;
+        }
+
         /* Main Content Layout */
         .main-content {
             margin-left: var(--sidebar-width);
@@ -187,6 +329,7 @@
             display: flex;
             flex-direction: column;
             background-color: var(--bg-body);
+            transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         /* Top Navbar */
@@ -197,6 +340,7 @@
             position: sticky;
             top: 0;
             z-index: 990;
+            min-height: 64px;
         }
 
         .breadcrumb-subtitle {
@@ -214,7 +358,7 @@
             letter-spacing: -0.01em;
         }
 
-        /* Buttons matching the screenshots */
+        /* Custom CTA Buttons */
         .btn-navy-cta {
             background-color: var(--brand-navy-cta);
             color: #ffffff;
@@ -278,7 +422,7 @@
             flex-shrink: 0;
         }
 
-        /* Cards & Metric Cards (Exact look of the screenshots) */
+        /* Cards & Metric Cards */
         .card {
             border: 1px solid var(--border-subtle);
             border-radius: 12px;
@@ -328,7 +472,7 @@
             flex-shrink: 0;
         }
 
-        /* Filter Cards & Forms */
+        /* Filter Cards */
         .filter-card {
             border: 1px solid var(--border-subtle);
             border-radius: 12px;
@@ -361,7 +505,7 @@
             outline: none;
         }
 
-        /* Tables (Clean, crisp, with light header) */
+        /* Tables */
         .table {
             color: var(--text-heading);
             vertical-align: middle;
@@ -390,7 +534,6 @@
             background-color: #f8fafc;
         }
 
-        /* Initial Circle Avatar for table rows */
         .avatar-initial {
             width: 32px;
             height: 32px;
@@ -403,7 +546,6 @@
             flex-shrink: 0;
         }
 
-        /* Status & Category Badges */
         .badge-pill-soft {
             font-size: 0.72rem;
             font-weight: 600;
@@ -435,7 +577,6 @@
             border: 1px solid #e2e8f0;
         }
 
-        /* Notification bell pill */
         .notification-bell-btn {
             position: relative;
             width: 36px;
@@ -473,22 +614,23 @@
 </head>
 <body>
 
-    <!-- Sidebar (Pure White Modern Look) -->
-    <aside class="sidebar">
-        <!-- Brand Header -->
+    <!-- Sidebar with Guaranteed Smooth Scroll & Expand/Collapse Capability -->
+    <aside class="sidebar" id="appSidebar">
+        <!-- Brand Header with Expand/Collapse Icon -->
         <div class="sidebar-brand">
             <div class="sidebar-brand-content">
                 <div class="sidebar-logo-icon">
                     <i class="bi bi-cpu-fill"></i>
                 </div>
-                <div class="overflow-hidden">
+                <div class="sidebar-brand-text overflow-hidden">
                     <h6 class="mb-0 fw-bold text-dark text-truncate" style="font-size: 0.95rem;">{{ Auth::user()->business->name ?? 'Nexteck365' }}</h6>
                     <span class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.04em;">Business Admin</span>
                 </div>
             </div>
-            <a href="{{ route('business.profile.edit') }}" class="text-secondary p-1" title="Profile Settings">
-                <i class="bi bi-box-arrow-up-right small"></i>
-            </a>
+            <!-- Top Expand / Collapse Button in Sidebar Brand -->
+            <button type="button" class="sidebar-toggle-btn" id="sidebarCollapseBtn" title="Toggle Sidebar (Expand / Collapse)" onclick="toggleSidebar()">
+                <i class="bi bi-layout-sidebar-inset" id="sidebarToggleIcon"></i>
+            </button>
         </div>
 
         <!-- Real-time Interactive Sidebar Search -->
@@ -499,80 +641,89 @@
             </div>
         </div>
 
-        <!-- Navigation Menu -->
-        <nav class="py-1 flex-grow-1" id="sidebarNav">
-            <div class="nav-item-header">Overview</div>
-            <a href="{{ route('business.dashboard') }}" class="nav-link {{ request()->routeIs('business.dashboard') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-grid-1x2-fill"></i> <span>Dashboard</span>
-            </a>
-            <a href="{{ route('business.profile.edit') }}" class="nav-link {{ request()->routeIs('business.profile.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-briefcase-fill"></i> <span>Business Profile</span>
-            </a>
+        <!-- Scrollable Navigation Container (Fully Scrolls with No Cutoff!) -->
+        <div class="sidebar-nav-scroll" id="sidebarNavScroll">
+            <nav id="sidebarNav">
+                <div class="nav-item-header">Overview</div>
+                <a href="{{ route('business.dashboard') }}" class="nav-link {{ request()->routeIs('business.dashboard') ? 'active' : '' }}" data-menu-item title="Dashboard">
+                    <i class="bi bi-grid-1x2-fill"></i> <span>Dashboard</span>
+                </a>
+                <a href="{{ route('business.profile.edit') }}" class="nav-link {{ request()->routeIs('business.profile.*') ? 'active' : '' }}" data-menu-item title="Business Profile">
+                    <i class="bi bi-briefcase-fill"></i> <span>Business Profile</span>
+                </a>
 
-            <div class="nav-item-header">Prospect Intelligence</div>
-            <a href="{{ route('business.contacts.index') }}" class="nav-link {{ request()->routeIs('business.contacts.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-people-fill"></i> <span>Contacts Database</span>
-            </a>
-            <a href="{{ route('business.imports.index') }}" class="nav-link {{ request()->routeIs('business.imports.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-file-earmark-spreadsheet-fill"></i> <span>Import Contacts</span>
-            </a>
-            <a href="{{ route('business.scoring.index') }}" class="nav-link {{ request()->routeIs('business.scoring.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-magic"></i> <span>AI Lead Scoring</span>
-                <span class="badge bg-primary-subtle text-primary ms-auto" style="font-size: 0.65rem;">AI</span>
-            </a>
-            <a href="{{ route('business.interested.index') }}" class="nav-link {{ request()->routeIs('business.interested.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-fire text-danger"></i> <span>Interested Leads</span>
-            </a>
+                <div class="nav-item-header">Prospect Intelligence</div>
+                <a href="{{ route('business.contacts.index') }}" class="nav-link {{ request()->routeIs('business.contacts.*') ? 'active' : '' }}" data-menu-item title="Contacts Database">
+                    <i class="bi bi-people-fill"></i> <span>Contacts Database</span>
+                </a>
+                <a href="{{ route('business.imports.index') }}" class="nav-link {{ request()->routeIs('business.imports.*') ? 'active' : '' }}" data-menu-item title="Import Contacts">
+                    <i class="bi bi-file-earmark-spreadsheet-fill"></i> <span>Import Contacts</span>
+                </a>
+                <a href="{{ route('business.scoring.index') }}" class="nav-link {{ request()->routeIs('business.scoring.*') ? 'active' : '' }}" data-menu-item title="AI Lead Scoring">
+                    <i class="bi bi-magic"></i> <span>AI Lead Scoring</span>
+                    <span class="badge bg-primary-subtle text-primary ms-auto" style="font-size: 0.65rem;">AI</span>
+                </a>
+                <a href="{{ route('business.interested.index') }}" class="nav-link {{ request()->routeIs('business.interested.*') ? 'active' : '' }}" data-menu-item title="Interested Leads">
+                    <i class="bi bi-fire text-danger"></i> <span>Interested Leads</span>
+                </a>
 
-            <div class="nav-item-header">Outreach & Campaigns</div>
-            <a href="{{ route('business.campaigns.index') }}" class="nav-link {{ request()->routeIs('business.campaigns.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-send-fill"></i> <span>Email Campaigns</span>
-            </a>
-            <a href="{{ route('business.accounts.index') }}" class="nav-link {{ request()->routeIs('business.accounts.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-envelope-at-fill"></i> <span>Sending Accounts</span>
-            </a>
-            <a href="{{ route('business.inbox.index') }}" class="nav-link {{ request()->routeIs('business.inbox.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-inbox-fill"></i> <span>Reply Inbox</span>
-            </a>
+                <div class="nav-item-header">Outreach & Campaigns</div>
+                <a href="{{ route('business.campaigns.index') }}" class="nav-link {{ request()->routeIs('business.campaigns.*') ? 'active' : '' }}" data-menu-item title="Email Campaigns">
+                    <i class="bi bi-send-fill"></i> <span>Email Campaigns</span>
+                </a>
+                <a href="{{ route('business.accounts.index') }}" class="nav-link {{ request()->routeIs('business.accounts.*') ? 'active' : '' }}" data-menu-item title="Sending Accounts">
+                    <i class="bi bi-envelope-at-fill"></i> <span>Sending Accounts</span>
+                </a>
+                <a href="{{ route('business.inbox.index') }}" class="nav-link {{ request()->routeIs('business.inbox.*') ? 'active' : '' }}" data-menu-item title="Reply Inbox">
+                    <i class="bi bi-inbox-fill"></i> <span>Reply Inbox</span>
+                </a>
 
-            <div class="nav-item-header">Content & Marketing</div>
-            <a href="{{ route('business.blogs.index') }}" class="nav-link {{ request()->routeIs('business.blogs.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-journal-richtext"></i> <span>Blogs (Date-Wise)</span>
-            </a>
-            <a href="{{ route('business.social-posts.index') }}" class="nav-link {{ request()->routeIs('business.social-posts.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-share-fill"></i> <span>Social Media Daily</span>
-            </a>
+                <div class="nav-item-header">Content & Marketing</div>
+                <a href="{{ route('business.blogs.index') }}" class="nav-link {{ request()->routeIs('business.blogs.*') ? 'active' : '' }}" data-menu-item title="Blogs (Date-Wise)">
+                    <i class="bi bi-journal-richtext"></i> <span>Blogs (Date-Wise)</span>
+                </a>
+                <a href="{{ route('business.social-posts.index') }}" class="nav-link {{ request()->routeIs('business.social-posts.*') ? 'active' : '' }}" data-menu-item title="Social Media Daily">
+                    <i class="bi bi-share-fill"></i> <span>Social Media Daily</span>
+                </a>
 
-            <div class="nav-item-header">CRM & Analytics</div>
-            <a href="{{ route('business.tasks.index') }}" class="nav-link {{ request()->routeIs('business.tasks.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-check2-square"></i> <span>Tasks & Follow-ups</span>
-            </a>
-            <a href="{{ route('business.reports.index') }}" class="nav-link {{ request()->routeIs('business.reports.*') ? 'active' : '' }}" data-menu-item>
-                <i class="bi bi-bar-chart-line-fill"></i> <span>Campaign Reports</span>
-            </a>
+                <div class="nav-item-header">CRM & Analytics</div>
+                <a href="{{ route('business.tasks.index') }}" class="nav-link {{ request()->routeIs('business.tasks.*') ? 'active' : '' }}" data-menu-item title="Tasks & Follow-ups">
+                    <i class="bi bi-check2-square"></i> <span>Tasks & Follow-ups</span>
+                </a>
+                <a href="{{ route('business.reports.index') }}" class="nav-link {{ request()->routeIs('business.reports.*') ? 'active' : '' }}" data-menu-item title="Campaign Reports">
+                    <i class="bi bi-bar-chart-line-fill"></i> <span>Campaign Reports</span>
+                </a>
 
-            <div class="nav-item-header">Session</div>
-            <form action="{{ route('logout') }}" method="POST" class="px-3 py-2">
-                @csrf
-                <button type="submit" class="btn btn-outline-danger btn-sm w-100 text-start d-flex align-items-center gap-2 rounded-2" style="font-size: 0.8rem; font-weight: 600;">
-                    <i class="bi bi-box-arrow-left"></i> Sign Out
-                </button>
-            </form>
-        </nav>
+                <div class="nav-item-header">Session</div>
+                <form action="{{ route('logout') }}" method="POST" class="px-3 py-2">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 text-start d-flex align-items-center gap-2 rounded-2" style="font-size: 0.8rem; font-weight: 600;" title="Sign Out">
+                        <i class="bi bi-box-arrow-left"></i> <span class="sidebar-signout-text">Sign Out</span>
+                    </button>
+                </form>
+            </nav>
+        </div>
     </aside>
 
     <!-- Main Content Area -->
     <div class="main-content">
-        <!-- Top Navbar (Matching the Header in Screenshot) -->
+        <!-- Top Navbar with Breadcrumb, Hamburger/Toggle & Profile Actions -->
         <header class="top-navbar d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <!-- Left Header: Breadcrumb & Title -->
-            <div>
-                <div class="breadcrumb-subtitle">
-                    Dashboard / @yield('title', 'Overview')
+            <!-- Left Header: Toggle Button, Breadcrumb & Title -->
+            <div class="d-flex align-items-center gap-2">
+                <!-- Top Navbar Sidebar Toggle Icon Button -->
+                <button type="button" class="btn btn-light-outline btn-sm p-1 px-2 d-flex align-items-center justify-content-center" id="navbarSidebarToggle" title="Toggle Sidebar Menu" onclick="toggleSidebar()">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+
+                <div>
+                    <div class="breadcrumb-subtitle">
+                        Dashboard / @yield('title', 'Overview')
+                    </div>
+                    <h1 class="navbar-page-title">
+                        @yield('page_title', View::yieldContent('title', 'Dashboard'))
+                    </h1>
                 </div>
-                <h1 class="navbar-page-title">
-                    @yield('page_title', View::yieldContent('title', 'Dashboard'))
-                </h1>
             </div>
 
             <!-- Right Header: Utility & Action Buttons -->
@@ -661,6 +812,35 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Toggle Sidebar Expand / Collapse with persistent preference
+        function toggleSidebar() {
+            const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('sidebar_collapsed', isCollapsed ? 'true' : 'false');
+            updateToggleIcon(isCollapsed);
+        }
+
+        function updateToggleIcon(isCollapsed) {
+            const icon = document.getElementById('sidebarToggleIcon');
+            if (icon) {
+                if (isCollapsed) {
+                    icon.classList.remove('bi-layout-sidebar-inset');
+                    icon.classList.add('bi-layout-sidebar');
+                } else {
+                    icon.classList.remove('bi-layout-sidebar');
+                    icon.classList.add('bi-layout-sidebar-inset');
+                }
+            }
+        }
+
+        // Apply saved collapse preference on initial load
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedState = localStorage.getItem('sidebar_collapsed');
+            if (savedState === 'true') {
+                document.body.classList.add('sidebar-collapsed');
+                updateToggleIcon(true);
+            }
+        });
+
         // Real-time Sidebar Search Filter
         function filterSidebarMenu(query) {
             query = query.toLowerCase().trim();
