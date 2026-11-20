@@ -30,4 +30,11 @@ class CpanelSetupTest extends TestCase
         $response = $this->post('/cpanel-setup/storage-link');
         $response->assertRedirect();
     }
+
+    public function test_cpanel_setup_falls_back_to_file_session_driver_when_configured_as_database(): void
+    {
+        config(['session.driver' => 'database']);
+        $response = $this->get('/cpanel-setup');
+        $response->assertStatus(200);
+    }
 }

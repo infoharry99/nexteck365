@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'tracking/*',
             'webhooks/*',
+            'cpanel-setup/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
