@@ -13,7 +13,7 @@ class SettingsController extends Controller
     {
         $openaiKey = SystemSetting::get('openai_api_key', env('OPENAI_API_KEY'));
         $openaiModel = SystemSetting::get('openai_model', env('OPENAI_MODEL', 'gpt-4o-mini'));
-        $appTitle = SystemSetting::get('app_title', 'Nexteck365 CRM');
+        $appTitle = SystemSetting::get('app_title', 'Rova CRM');
         $defaultDailyLimit = SystemSetting::get('default_daily_limit', 500);
 
         $activityLogs = ActivityLog::with('user')->latest()->paginate(25);

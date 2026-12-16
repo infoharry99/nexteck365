@@ -13,7 +13,7 @@ class CpanelSetupTest extends TestCase
     {
         $response = $this->get('/cpanel-setup');
         $response->assertStatus(200);
-        $response->assertSee('Nexteck365');
+        $response->assertSee('Rova');
         $response->assertSee('cPanel Server Configuration');
         $response->assertSee('One-Click Configuration Actions');
     }

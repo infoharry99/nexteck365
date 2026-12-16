@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Platform Management') - Nexteck365 Super Admin</title>
+    <title>@yield('title', 'Platform Management') - Rova Super Admin</title>
     <!-- Google Font: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -415,7 +415,7 @@
                     <i class="bi bi-shield-lock-fill"></i>
                 </div>
                 <div class="sidebar-brand-text overflow-hidden">
-                    <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.95rem;">Nexteck365</h6>
+                    <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.95rem;">Rova</h6>
                     <span class="text-danger fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.05em;">SUPER ADMIN</span>
                 </div>
             </div>
@@ -542,7 +542,7 @@
         </main>
 
         <footer class="bg-white border-top py-3 px-4 text-muted small text-center" style="border-color: var(--border-subtle) !important;">
-            &copy; {{ date('Y') }} Nexteck365 Multi-Tenant Lead Scoring & Email Automation SaaS Platform.
+            &copy; {{ date('Y') }} Rova Multi-Tenant Lead Scoring & Email Automation SaaS Platform.
         </footer>
     </div>
 

@@ -52,6 +52,16 @@ class User extends Authenticatable
         return $this->role === 'business_admin';
     }
 
+    public function isBusinessViewer(): bool
+    {
+        return $this->role === 'business_viewer';
+    }
+
+    public function hasBusinessAccess(): bool
+    {
+        return in_array($this->role, ['business_admin', 'business_viewer'], true);
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active';

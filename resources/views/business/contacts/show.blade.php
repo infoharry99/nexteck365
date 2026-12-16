@@ -66,7 +66,19 @@
                     <div class="small mb-2"><strong>Website:</strong> <a href="{{ $contact->website }}" target="_blank">{{ $contact->website }}</a></div>
                 @endif
                 @if($contact->linkedin_url)
-                    <div class="small"><strong>LinkedIn:</strong> <a href="{{ $contact->linkedin_url }}" target="_blank">View Profile</a></div>
+                    <div class="small mb-2"><strong>LinkedIn:</strong> <a href="{{ $contact->linkedin_url }}" target="_blank">View Profile</a></div>
+                @endif
+                @if($contact->social_media_url)
+                    <div class="small mb-2"><strong>Social Media:</strong> <a href="{{ $contact->social_media_url }}" target="_blank">{{ $contact->social_media_url }}</a></div>
+                @endif
+                @if($contact->instagram_url)
+                    <div class="small mb-2"><strong>Instagram:</strong> <a href="{{ $contact->instagram_url }}" target="_blank">{{ $contact->instagram_url }}</a></div>
+                @endif
+                @if($contact->facebook_url)
+                    <div class="small mb-2"><strong>Facebook:</strong> <a href="{{ $contact->facebook_url }}" target="_blank">{{ $contact->facebook_url }}</a></div>
+                @endif
+                @if($contact->tiktok_url)
+                    <div class="small"><strong>TikTok:</strong> <a href="{{ $contact->tiktok_url }}" target="_blank">{{ $contact->tiktok_url }}</a></div>
                 @endif
             </div>
         </div>

@@ -1,6 +1,6 @@
-# nexteck365
+# Rova
 
-**Nexteck365** is a production-ready, multi-tenant AI-Powered Lead Generation, Lead Scoring, and Cold Email Automation SaaS CRM built with Laravel 12, MySQL, Bootstrap 5, and OpenAI.
+**Rova** is a production-ready, multi-tenant AI-Powered Lead Generation, Lead Scoring, and Cold Email Automation SaaS CRM built with Laravel 12, MySQL, Bootstrap 5, and OpenAI.
 
 ---
 
@@ -48,7 +48,7 @@
 ### Step 2: Configure Environment (`.env`)
 1. Create or edit your `.env` file in the project root:
    ```env
-   APP_NAME="Nexteck365"
+   APP_NAME="Rova"
    APP_ENV=production
    APP_KEY=base64:...
    APP_DEBUG=false
@@ -141,4 +141,4 @@ php artisan serve
 
 ## License
 
-Nexteck365 is proprietary commercial software. All rights reserved.
+Rova is proprietary commercial software. All rights reserved.

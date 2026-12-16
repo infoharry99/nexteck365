@@ -7,7 +7,7 @@
             <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-gradient rounded-4 p-3 shadow-lg mb-3">
                 <i class="bi bi-robot fs-1 text-white"></i>
             </div>
-            <h3 class="fw-bold text-white mb-1">Nexteck365 CRM</h3>
+            <h3 class="fw-bold text-white mb-1">Rova CRM</h3>
             <p class="text-secondary small">AI-Powered Multi-Business Lead Generation & Email Automation</p>
         </div>
 
@@ -77,6 +77,9 @@
                     <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('admin@cloudsphere.io', 'password123')">
                         <span class="badge bg-primary me-2">Biz Admin (CloudSphere)</span> admin@cloudsphere.io
                     </button>
+                    <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('viewer@cloudsphere.io', 'password123')">
+                        <span class="badge bg-info text-dark me-2">Read-Only Viewer</span> viewer@cloudsphere.io
+                    </button>
                     <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('admin@apexgrowth.com', 'password123')">
                         <span class="badge bg-success me-2">Biz Admin (Apex Growth)</span> admin@apexgrowth.com
                     </button>
@@ -85,7 +88,7 @@
         </div>
 
         <div class="text-center mt-4">
-            <span class="text-secondary small">&copy; {{ date('Y') }} Nexteck365 AI Lead Intelligence Platform</span>
+            <span class="text-secondary small">&copy; {{ date('Y') }} Rova AI Lead Intelligence Platform</span>
         </div>
     </div>
 </div>

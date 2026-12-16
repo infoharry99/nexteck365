@@ -22,7 +22,7 @@ class TenantIsolationMiddleware
             return $next($request);
         }
 
-        if (!$user->isBusinessAdmin()) {
+        if (!$user->hasBusinessAccess()) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -39,6 +39,19 @@ class TenantIsolationMiddleware
         if ($user->business->status === 'inactive') {
             Auth::logout();
             return redirect()->route('login')->withErrors(['email' => 'Your business account is inactive. Please contact support.']);
+        }
+
+        // Enforce strict read-only access for business_viewer
+        if ($user->isBusinessViewer()) {
+            if (!in_array($request->method(), ['GET', 'HEAD'], true) && !$request->routeIs('logout')) {
+                abort(403, 'Read-only access: You can view business activity, but cannot create, edit, or delete records.');
+            }
+
+            if ($request->routeIs('*.create', 'business.contacts.edit', 'business.campaigns.edit', 'business.blogs.edit', 'business.social-posts.edit', 'business.accounts.edit')) {
+                abort(403, 'Read-only access: You do not have permission to open creation or editing forms.');
+            }
+
+            return $next($request);
         }
 
         // Check if first-time login and profile completion is required

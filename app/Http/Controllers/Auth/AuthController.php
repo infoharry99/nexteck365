@@ -35,7 +35,7 @@ class AuthController extends Controller
                 return back()->withErrors(['email' => 'Your user account has been deactivated.']);
             }
 
-            if ($user->isBusinessAdmin()) {
+            if ($user->hasBusinessAccess()) {
                 if ($user->business && $user->business->status === 'suspended') {
                     Auth::logout();
                     return back()->withErrors(['email' => 'Your business account is suspended.']);
@@ -73,6 +73,10 @@ class AuthController extends Controller
     {
         if ($user->isSuperAdmin()) {
             return redirect()->intended(route('superadmin.dashboard'));
+        }
+
+        if ($user->isBusinessViewer()) {
+            return redirect()->intended(route('business.dashboard'));
         }
 
         if (!$user->first_login_completed) {

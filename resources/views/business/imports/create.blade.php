@@ -55,22 +55,32 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Email</th>
+                                <th>Phone</th>
                                 <th>Company</th>
                                 <th>Job Title</th>
                                 <th>Industry</th>
                                 <th>Website</th>
                                 <th>Country</th>
+                                <th>Social Media URL</th>
+                                <th>Instagram</th>
+                                <th>Facebook</th>
+                                <th>TikTok</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td>Marcus Vance</td>
                                 <td>marcus@payflow.com</td>
+                                <td>+1 555-0192</td>
                                 <td>PayFlow Global</td>
                                 <td>VP Engineering</td>
                                 <td>FinTech</td>
                                 <td>https://payflow.com</td>
                                 <td>United States</td>
+                                <td>https://x.com/payflow</td>
+                                <td>https://instagram.com/payflow</td>
+                                <td>https://facebook.com/payflow</td>
+                                <td>https://tiktok.com/@payflow</td>
                             </tr>
                         </tbody>
                     </table>

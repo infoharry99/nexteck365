@@ -7,6 +7,7 @@ use App\Models\ContactImport;
 use App\Services\ContactImportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ContactImportController extends Controller
 {
@@ -58,7 +59,10 @@ class ContactImportController extends Controller
             'mapping' => 'required|array',
         ]);
 
-        $filePath = storage_path('app/' . $request->temp_path);
+        $filePath = Storage::path($request->temp_path);
+        if (!file_exists($filePath)) {
+            $filePath = storage_path('app/' . $request->temp_path);
+        }
         if (!file_exists($filePath)) {
             $filePath = storage_path('app/private/' . $request->temp_path);
         }

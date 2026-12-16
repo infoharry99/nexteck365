@@ -102,6 +102,10 @@ class ContactImportService
                     'state' => $this->getMappedValue($rowData, $columnMapping, 'state'),
                     'city' => $this->getMappedValue($rowData, $columnMapping, 'city'),
                     'linkedin_url' => $this->getMappedValue($rowData, $columnMapping, 'linkedin_url'),
+                    'social_media_url' => $this->getMappedValue($rowData, $columnMapping, 'social_media_url'),
+                    'instagram_url' => $this->getMappedValue($rowData, $columnMapping, 'instagram_url'),
+                    'facebook_url' => $this->getMappedValue($rowData, $columnMapping, 'facebook_url'),
+                    'tiktok_url' => $this->getMappedValue($rowData, $columnMapping, 'tiktok_url'),
                     'job_title' => $this->getMappedValue($rowData, $columnMapping, 'job_title'),
                     'status' => 'lead',
                 ];

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexteck365 - cPanel & Cloud Setup Wizard</title>
+    <title>Rova - cPanel & Cloud Setup Wizard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@
                         <i class="bi bi-cpu-fill"></i>
                     </div>
                     <div>
-                        <h3 class="fw-bold mb-1">Nexteck365 &middot; cPanel Server Configuration</h3>
+                        <h3 class="fw-bold mb-1">Rova &middot; cPanel Server Configuration</h3>
                         <p class="mb-0 text-white-50 small">Web-based Artisan execution, database migrations, seeders, and storage configuration.</p>
                     </div>
                 </div>

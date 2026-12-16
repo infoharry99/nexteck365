@@ -56,7 +56,11 @@
                             <div class="fw-semibold text-dark">{{ $admin->name }}</div>
                             <small class="text-muted">{{ $admin->email }}</small>
                         </div>
-                        <span class="badge bg-light text-dark border">Admin</span>
+                        @if($admin->isBusinessViewer())
+                            <span class="badge bg-info-subtle text-info border border-info-subtle">Read-Only Viewer</span>
+                        @else
+                            <span class="badge bg-light text-dark border">Admin</span>
+                        @endif
                     </div>
                 @empty
                     <div class="list-group-item text-center py-3 text-muted">No admin accounts found.</div>
@@ -188,6 +192,13 @@
                 <div class="mb-3">
                     <label class="form-label small fw-semibold">Phone Number</label>
                     <input type="text" name="phone" class="form-control" placeholder="+1 (555) 000-0000">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Role / Access Level <span class="text-danger">*</span></label>
+                    <select name="role" class="form-select" required>
+                        <option value="business_admin">Business Admin (Full Access)</option>
+                        <option value="business_viewer">Business Viewer (Read-Only / View Only)</option>
+                    </select>
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-semibold">Password <span class="text-danger">*</span></label>

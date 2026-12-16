@@ -53,7 +53,7 @@ class Business extends Model
 
     public function admins(): HasMany
     {
-        return $this->hasMany(User::class)->where('role', 'business_admin');
+        return $this->hasMany(User::class)->whereIn('role', ['business_admin', 'business_viewer']);
     }
 
     public function contacts(): HasMany

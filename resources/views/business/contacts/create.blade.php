@@ -45,6 +45,22 @@
                             <label class="form-label small fw-semibold">LinkedIn Profile URL</label>
                             <input type="url" name="linkedin_url" class="form-control" placeholder="https://linkedin.com/in/username" value="{{ old('linkedin_url') }}">
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Social Media Account URL</label>
+                            <input type="url" name="social_media_url" class="form-control" placeholder="https://x.com/company" value="{{ old('social_media_url') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Instagram URL</label>
+                            <input type="url" name="instagram_url" class="form-control" placeholder="https://instagram.com/username" value="{{ old('instagram_url') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Facebook URL</label>
+                            <input type="url" name="facebook_url" class="form-control" placeholder="https://facebook.com/username" value="{{ old('facebook_url') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">TikTok URL</label>
+                            <input type="url" name="tiktok_url" class="form-control" placeholder="https://tiktok.com/@username" value="{{ old('tiktok_url') }}">
+                        </div>
                     </div>
                 </div>
             </div>

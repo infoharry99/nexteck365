@@ -43,6 +43,10 @@
                                 'city' => ['label' => 'City', 'required' => false],
                                 'description' => ['label' => 'Description / Overview', 'required' => false],
                                 'linkedin_url' => ['label' => 'LinkedIn Profile URL', 'required' => false],
+                                'social_media_url' => ['label' => 'Social Media Account URL', 'required' => false],
+                                'instagram_url' => ['label' => 'Instagram URL', 'required' => false],
+                                'facebook_url' => ['label' => 'Facebook URL', 'required' => false],
+                                'tiktok_url' => ['label' => 'TikTok URL', 'required' => false],
                             ];
                         @endphp
 
@@ -70,7 +74,13 @@
                                                     (str_contains(strtolower($header), 'company') && $fieldKey === 'company_name') ||
                                                     (str_contains(strtolower($header), 'title') && $fieldKey === 'job_title') ||
                                                     (str_contains(strtolower($header), 'site') && $fieldKey === 'website') ||
-                                                    (str_contains(strtolower($header), 'industr') && $fieldKey === 'industry')
+                                                    (str_contains(strtolower($header), 'industr') && $fieldKey === 'industry') ||
+                                                    ((str_contains(strtolower($header), 'phone') || str_contains(strtolower($header), 'mobile')) && $fieldKey === 'phone') ||
+                                                    (str_contains(strtolower($header), 'linkedin') && $fieldKey === 'linkedin_url') ||
+                                                    (str_contains(strtolower($header), 'social') && $fieldKey === 'social_media_url') ||
+                                                    (str_contains(strtolower($header), 'insta') && $fieldKey === 'instagram_url') ||
+                                                    ((str_contains(strtolower($header), 'facebook') || strtolower($header) === 'fb') && $fieldKey === 'facebook_url') ||
+                                                    ((str_contains(strtolower($header), 'tiktok') || str_contains(strtolower($header), 'ticktok')) && $fieldKey === 'tiktok_url')
                                                 );
                                             @endphp
                                             <option value="{{ $header }}" {{ $selected ? 'selected' : '' }}>

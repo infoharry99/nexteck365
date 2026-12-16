@@ -243,22 +243,26 @@ class BusinessController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email|max:255',
             'phone' => 'nullable|string|max:50',
+            'role' => 'nullable|in:business_admin,business_viewer',
             'password' => 'required|string|min:8',
         ]);
+
+        $role = $validated['role'] ?? 'business_admin';
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
-            'role' => 'business_admin',
+            'role' => $role,
             'business_id' => $business->id,
             'status' => 'active',
             'first_login_completed' => true,
             'password' => Hash::make($validated['password']),
         ]);
 
-        ActivityLog::log("Created new Business Admin '{$user->email}' for {$business->name}", User::class, $user->id, null, $business->id);
+        $roleLabel = $role === 'business_viewer' ? 'Business Viewer (Read-Only)' : 'Business Admin';
+        ActivityLog::log("Created new {$roleLabel} '{$user->email}' for {$business->name}", User::class, $user->id, null, $business->id);
 
-        return back()->with('success', "New admin '{$user->name}' created for {$business->name}.");
+        return back()->with('success', "New {$roleLabel} '{$user->name}' created for {$business->name}.");
     }
 }

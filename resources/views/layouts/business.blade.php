@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'CRM') - {{ Auth::user()->business->name ?? 'Nexteck365' }}</title>
+    <title>@yield('title', 'CRM') - {{ Auth::user()->business->name ?? 'Rova' }}</title>
     <!-- Google Font: Plus Jakarta Sans (Clean, Modern Geometric Typography) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -628,8 +628,10 @@
                     <i class="bi bi-cpu-fill"></i>
                 </div>
                 <div class="sidebar-brand-text overflow-hidden">
-                    <h6 class="mb-0 fw-bold text-dark text-truncate" style="font-size: 0.95rem;">{{ Auth::user()->business->name ?? 'Nexteck365' }}</h6>
-                    <span class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.04em;">Business Admin</span>
+                    <h6 class="mb-0 fw-bold text-dark text-truncate" style="font-size: 0.95rem;">{{ Auth::user()->business->name ?? 'Rova' }}</h6>
+                    <span class="text-muted fw-semibold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.04em;">
+                        {{ Auth::user()->isBusinessViewer() ? 'Read-Only Viewer' : 'Business Admin' }}
+                    </span>
                 </div>
             </div>
             <!-- Top Expand / Collapse Button in Sidebar Brand -->
@@ -753,7 +755,9 @@
                         </div>
                         <div class="text-start d-none d-md-block pe-1">
                             <div class="fw-bold text-dark text-uppercase line-height-1" style="font-size: 0.78rem;">{{ Auth::user()->name }}</div>
-                            <div class="text-muted text-uppercase" style="font-size: 0.65rem; font-weight: 700;">BUSINESS ADMIN</div>
+                            <div class="text-muted text-uppercase" style="font-size: 0.65rem; font-weight: 700;">
+                                {{ Auth::user()->isBusinessViewer() ? 'READ-ONLY VIEWER' : 'BUSINESS ADMIN' }}
+                            </div>
                         </div>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="font-size: 0.85rem;">
@@ -772,6 +776,7 @@
                     </ul>
                 </div>
 
+                @unless(Auth::user()->isBusinessViewer())
                 <!-- Action CTA Buttons (From Screenshot) -->
                 <a href="{{ route('business.contacts.create') }}" class="btn btn-light-outline">
                     <i class="bi bi-person-plus me-1"></i> Add Contact
@@ -779,11 +784,18 @@
                 <a href="{{ route('business.campaigns.create') }}" class="btn btn-navy-cta">
                     <i class="bi bi-plus-lg me-1"></i> New Campaign
                 </a>
+                @endunless
             </div>
         </header>
 
         <!-- Main Body Content -->
         <main class="p-4 flex-grow-1">
+            @if(Auth::user()->isBusinessViewer())
+                <div class="alert alert-light border border-primary-subtle d-flex align-items-center gap-2 mb-3 py-2 px-3 shadow-sm" style="border-radius: 8px; font-size: 0.85rem;">
+                    <i class="bi bi-eye-fill text-primary"></i>
+                    <span><strong>Read-Only Viewer Mode:</strong> You can view all business dashboards, contacts, campaigns, blogs, social posts, and reports, but cannot modify or create records.</span>
+                </div>
+            @endif
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert" style="border-radius: 8px;">
                     <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
@@ -810,7 +822,7 @@
 
         <!-- Footer -->
         <footer class="bg-white border-top py-3 px-4 text-muted small text-center" style="border-color: var(--border-subtle) !important;">
-            &copy; {{ date('Y') }} {{ Auth::user()->business->name ?? 'Nexteck365' }} &middot; AI-Powered Multi-Business Lead Generation & Email Automation CRM.
+            &copy; {{ date('Y') }} {{ Auth::user()->business->name ?? 'Rova' }} &middot; AI-Powered Multi-Business Lead Generation & Email Automation CRM.
         </footer>
     </div>
 

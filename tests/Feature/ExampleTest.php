@@ -16,6 +16,6 @@ class ExampleTest extends TestCase
 
         $loginResponse = $this->get('/login');
         $loginResponse->assertStatus(200);
-        $loginResponse->assertSee('Nexteck365 CRM');
+        $loginResponse->assertSee('Rova CRM');
     }
 }

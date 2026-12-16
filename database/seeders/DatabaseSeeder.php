@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. System Settings
-        SystemSetting::set('app_title', 'Nexteck365 AI CRM', 'general');
+        SystemSetting::set('app_title', 'Rova AI CRM', 'general');
         SystemSetting::set('openai_model', 'gpt-4o-mini', 'ai');
         SystemSetting::set('default_daily_limit', 500, 'email');
 
@@ -82,6 +82,18 @@ class DatabaseSeeder extends Seeder
             'role' => 'business_admin',
             'business_id' => $biz1->id,
             'phone' => '+1 (415) 890-1235',
+            'status' => 'active',
+            'first_login_completed' => true,
+            'password' => Hash::make('password123'),
+        ]);
+
+        User::firstOrCreate([
+            'email' => 'viewer@cloudsphere.io',
+        ], [
+            'name' => 'David Miller (Viewer)',
+            'role' => 'business_viewer',
+            'business_id' => $biz1->id,
+            'phone' => '+1 (415) 890-1239',
             'status' => 'active',
             'first_login_completed' => true,
             'password' => Hash::make('password123'),
