@@ -99,6 +99,18 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password123'),
         ]);
 
+        User::firstOrCreate([
+            'email' => 'telecaller@cloudsphere.io',
+        ], [
+            'name' => 'Priya Verma (Telecaller)',
+            'role' => 'telecaller',
+            'business_id' => $biz1->id,
+            'phone' => '+1 (415) 890-1240',
+            'status' => 'active',
+            'first_login_completed' => true,
+            'password' => Hash::make('password123'),
+        ]);
+
         // Tags for Biz 1
         $tagFintech = ContactTag::firstOrCreate(['business_id' => $biz1->id, 'name' => 'FinTech High Growth'], ['color' => '#0ea5e9']);
         $tagEnterprise = ContactTag::firstOrCreate(['business_id' => $biz1->id, 'name' => 'Enterprise AWS'], ['color' => '#10b981']);

@@ -20,7 +20,7 @@ class ContactController extends Controller
         $businessId = Auth::user()->business_id;
 
         $query = Contact::where('business_id', $businessId)
-            ->with(['latestLeadScore', 'tags']);
+            ->with(['latestLeadScore', 'tags', 'latestCallAssignment.telecaller']);
 
         // Search
         if ($request->filled('search')) {
@@ -76,6 +76,11 @@ class ContactController extends Controller
         $countries = Contact::where('business_id', $businessId)->whereNotNull('country')->distinct()->pluck('country');
         $companySizes = Contact::where('business_id', $businessId)->whereNotNull('company_size')->distinct()->pluck('company_size');
         $tags = ContactTag::where('business_id', $businessId)->get();
+        $telecallers = \App\Models\User::where('business_id', $businessId)
+            ->where('role', 'telecaller')
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get();
 
         return view('business.contacts.index', compact(
             'contacts',
@@ -83,6 +88,7 @@ class ContactController extends Controller
             'countries',
             'companySizes',
             'tags',
+            'telecallers',
             'totalCount',
             'hotCount',
             'warmCount',
@@ -146,7 +152,7 @@ class ContactController extends Controller
     {
         $businessId = Auth::user()->business_id;
         $contact = Contact::where('business_id', $businessId)
-            ->with(['latestLeadScore', 'leadScores', 'tags', 'notes.author', 'tasks', 'emailLogs.campaign', 'emailReplies'])
+            ->with(['latestLeadScore', 'leadScores', 'tags', 'notes.author', 'tasks', 'emailLogs.campaign', 'emailReplies', 'callAssignments.telecaller'])
             ->findOrFail($id);
 
         return view('business.contacts.show', compact('contact'));
@@ -229,10 +235,12 @@ class ContactController extends Controller
     public function bulkAction(Request $request)
     {
         $request->validate([
-            'action' => 'required|in:delete,update_status,score_ai',
+            'action' => 'required|in:delete,update_status,score_ai,assign_telecaller',
             'contact_ids' => 'required|array',
             'contact_ids.*' => 'exists:contacts,id',
             'new_status' => 'nullable|in:active,lead,prospect,customer,unsubscribed,bounced',
+            'telecaller_id' => 'nullable|exists:users,id',
+            'assigned_date' => 'nullable|date',
         ]);
 
         $businessId = Auth::user()->business_id;
@@ -251,6 +259,33 @@ class ContactController extends Controller
         if ($request->action === 'score_ai') {
             ScoreContactsJob::dispatch($ids);
             return back()->with('success', count($ids) . ' contacts dispatched to background queue for AI scoring.');
+        }
+
+        if ($request->action === 'assign_telecaller') {
+            if (!$request->filled('telecaller_id')) {
+                return back()->with('error', 'Please select a telecaller to assign contacts.');
+            }
+            $telecaller = \App\Models\User::where('business_id', $businessId)
+                ->where('role', 'telecaller')
+                ->findOrFail($request->telecaller_id);
+            $date = $request->input('assigned_date', now()->toDateString());
+            $validIds = Contact::where('business_id', $businessId)->whereIn('id', $ids)->pluck('id');
+            $assigned = 0;
+            foreach ($validIds as $cId) {
+                $row = \App\Models\ContactCallAssignment::firstOrCreate([
+                    'business_id' => $businessId,
+                    'contact_id' => $cId,
+                    'telecaller_id' => $telecaller->id,
+                    'assigned_date' => $date,
+                ], [
+                    'assigned_by' => Auth::id(),
+                    'call_status' => 'pending',
+                ]);
+                if ($row->wasRecentlyCreated) {
+                    $assigned++;
+                }
+            }
+            return back()->with('success', "{$assigned} contact(s) assigned to {$telecaller->name} for {$date}.");
         }
 
         return back();

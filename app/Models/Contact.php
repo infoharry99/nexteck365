@@ -86,4 +86,14 @@ class Contact extends Model
     {
         return $this->hasMany(Task::class);
     }
+
+    public function callAssignments(): HasMany
+    {
+        return $this->hasMany(ContactCallAssignment::class)->latest('assigned_date')->latest('id');
+    }
+
+    public function latestCallAssignment(): HasOne
+    {
+        return $this->hasOne(ContactCallAssignment::class)->latestOfMany();
+    }
 }

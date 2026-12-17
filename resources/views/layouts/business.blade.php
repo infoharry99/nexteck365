@@ -696,6 +696,9 @@
                 </a>
 
                 <div class="nav-item-header">CRM & Analytics</div>
+                <a href="{{ route('business.telecallers.index') }}" class="nav-link {{ request()->routeIs('business.telecallers.*') ? 'active' : '' }}" data-menu-item title="Telecallers & Calls">
+                    <i class="bi bi-headset"></i> <span>Telecallers & Calls</span>
+                </a>
                 <a href="{{ route('business.tasks.index') }}" class="nav-link {{ request()->routeIs('business.tasks.*') ? 'active' : '' }}" data-menu-item title="Tasks & Follow-ups">
                     <i class="bi bi-check2-square"></i> <span>Tasks & Follow-ups</span>
                 </a>

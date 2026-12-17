@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -57,9 +58,19 @@ class User extends Authenticatable
         return $this->role === 'business_viewer';
     }
 
+    public function isTelecaller(): bool
+    {
+        return $this->role === 'telecaller';
+    }
+
     public function hasBusinessAccess(): bool
     {
         return in_array($this->role, ['business_admin', 'business_viewer'], true);
+    }
+
+    public function callAssignments(): HasMany
+    {
+        return $this->hasMany(ContactCallAssignment::class, 'telecaller_id');
     }
 
     public function isActive(): bool

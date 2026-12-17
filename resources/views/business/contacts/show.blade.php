@@ -155,6 +155,40 @@
 
     <!-- Right Column: AI Lead Intelligence & Outreach History -->
     <div class="col-lg-8">
+        <!-- Telecaller Call History & Remarks -->
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0"><i class="bi bi-headset text-primary me-2"></i>Telecaller Call Status & Remarks</h6>
+                <span class="badge bg-light text-dark border">{{ $contact->callAssignments->count() }} Calls</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Telecaller</th>
+                            <th>Call Status</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($contact->callAssignments as $call)
+                            <tr>
+                                <td class="small">{{ $call->assigned_date->format('M d, Y') }}</td>
+                                <td class="small fw-semibold">{{ $call->telecaller->name ?? 'N/A' }}</td>
+                                <td><span class="badge border {{ $call->statusBadgeClass() }}">{{ $call->statusLabel() }}</span></td>
+                                <td class="small text-secondary">{{ $call->remark ?: '—' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center py-3 text-muted small">No telecaller calls assigned yet.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- AI Scoring Analysis Card -->
         @if($contact->latestLeadScore)
             @php $score = $contact->latestLeadScore; @endphp

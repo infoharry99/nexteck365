@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\SuperAdminMiddleware;
+use App\Http\Middleware\TelecallerMiddleware;
 use App\Http\Middleware\TenantIsolationMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'super_admin' => SuperAdminMiddleware::class,
             'tenant' => TenantIsolationMiddleware::class,
+            'telecaller' => TelecallerMiddleware::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

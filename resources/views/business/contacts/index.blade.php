@@ -137,10 +137,20 @@
             <span class="small fw-semibold text-secondary">Bulk Actions:</span>
             <select name="action" class="form-select form-select-sm d-inline-block w-auto" id="bulkActionSelect" onchange="toggleBulkActionOptions(this.value)">
                 <option value="">Select Action</option>
+                <option value="assign_telecaller">📞 Assign to Telecaller</option>
                 <option value="score_ai">🤖 Run AI Lead Scoring</option>
                 <option value="update_status">Update Status</option>
                 <option value="delete">Delete Contacts</option>
             </select>
+
+            <select name="telecaller_id" class="form-select form-select-sm d-none w-auto" id="telecallerSelect">
+                <option value="">Select Telecaller</option>
+                @foreach($telecallers ?? [] as $tc)
+                    <option value="{{ $tc->id }}">{{ $tc->name }}</option>
+                @endforeach
+            </select>
+
+            <input type="date" name="assigned_date" class="form-control form-control-sm d-none w-auto" id="assignedDateInput" value="{{ now()->toDateString() }}">
 
             <select name="new_status" class="form-select form-select-sm d-none w-auto" id="newStatusSelect">
                 <option value="lead">Lead</option>
@@ -172,6 +182,7 @@
                         <th>Company & Website</th>
                         <th>Industry & Location</th>
                         <th>AI Lead Score</th>
+                        <th>Call Status</th>
                         <th>Status</th>
                         <th class="text-end pe-3">Actions</th>
                     </tr>
@@ -234,6 +245,20 @@
                                 @endif
                             </td>
                             <td>
+                                @if($contact->latestCallAssignment)
+                                    @php $call = $contact->latestCallAssignment; @endphp
+                                    <span class="badge border {{ $call->statusBadgeClass() }}">{{ $call->statusLabel() }}</span>
+                                    <div class="text-muted" style="font-size: 0.72rem;">
+                                        {{ $call->telecaller->name ?? 'Telecaller' }}
+                                        @if($call->remark)
+                                            &bull; {{ Str::limit($call->remark, 30) }}
+                                        @endif
+                                    </div>
+                                @else
+                                    <span class="text-muted small">Not assigned</span>
+                                @endif
+                            </td>
+                            <td>
                                 <span class="badge badge-pill-soft bg-{{ $contact->status === 'customer' ? 'success' : ($contact->status === 'prospect' ? 'primary' : ($contact->status === 'unsubscribed' ? 'danger' : 'secondary')) }}-subtle text-{{ $contact->status === 'customer' ? 'success' : ($contact->status === 'prospect' ? 'primary' : ($contact->status === 'unsubscribed' ? 'danger' : 'secondary')) }} text-capitalize border">
                                     {{ $contact->status }}
                                 </span>
@@ -288,11 +313,12 @@ function toggleSelectAll(master) {
 
 function toggleBulkActionOptions(action) {
     const statusSelect = document.getElementById('newStatusSelect');
-    if (action === 'update_status') {
-        statusSelect.classList.remove('d-none');
-    } else {
-        statusSelect.classList.add('d-none');
-    }
+    const telecallerSelect = document.getElementById('telecallerSelect');
+    const assignedDateInput = document.getElementById('assignedDateInput');
+
+    statusSelect.classList.toggle('d-none', action !== 'update_status');
+    telecallerSelect.classList.toggle('d-none', action !== 'assign_telecaller');
+    assignedDateInput.classList.toggle('d-none', action !== 'assign_telecaller');
 }
 
 function confirmBulkAction() {

@@ -15,6 +15,8 @@ use App\Http\Controllers\Business\LeadScoringController;
 use App\Http\Controllers\Business\ProfileController;
 use App\Http\Controllers\Business\ReportController;
 use App\Http\Controllers\Business\TaskController;
+use App\Http\Controllers\Business\TelecallerController;
+use App\Http\Controllers\Telecaller\DashboardController as TelecallerDashboardController;
 use App\Http\Controllers\SuperAdmin\BusinessController;
 use App\Http\Controllers\SuperAdmin\CampaignMonitorController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
@@ -146,4 +148,16 @@ Route::middleware(['auth', 'tenant'])->prefix('app')->name('business.')->group(f
     Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
     Route::patch('/tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+
+    // Telecaller Accounts, Daily Assignment & Call Tracking
+    Route::get('/telecallers', [TelecallerController::class, 'index'])->name('telecallers.index');
+    Route::post('/telecallers', [TelecallerController::class, 'store'])->name('telecallers.store');
+    Route::patch('/telecallers/{telecaller}/toggle', [TelecallerController::class, 'toggleStatus'])->name('telecallers.toggle');
+    Route::post('/telecallers/assign', [TelecallerController::class, 'assignContacts'])->name('telecallers.assign');
+});
+
+// Telecaller Panel Routes
+Route::middleware(['auth', 'telecaller'])->prefix('telecaller')->name('telecaller.')->group(function () {
+    Route::get('/dashboard', [TelecallerDashboardController::class, 'index'])->name('dashboard');
+    Route::patch('/assignments/{assignment}', [TelecallerDashboardController::class, 'updateCall'])->name('assignments.update');
 });

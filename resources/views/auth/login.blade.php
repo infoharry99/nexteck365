@@ -80,6 +80,9 @@
                     <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('viewer@cloudsphere.io', 'password123')">
                         <span class="badge bg-info text-dark me-2">Read-Only Viewer</span> viewer@cloudsphere.io
                     </button>
+                    <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('telecaller@cloudsphere.io', 'password123')">
+                        <span class="badge bg-warning text-dark me-2">Telecaller</span> telecaller@cloudsphere.io
+                    </button>
                     <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('admin@apexgrowth.com', 'password123')">
                         <span class="badge bg-success me-2">Biz Admin (Apex Growth)</span> admin@apexgrowth.com
                     </button>
