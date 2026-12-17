@@ -35,7 +35,12 @@
                             <a href="{{ route('business.contacts.show', $reply->contact_id) }}" class="fw-bold text-dark text-decoration-none">
                                 {{ $reply->contact->name ?? 'Contact' }}
                             </a>
-                            <div class="text-secondary small">{{ $reply->contact->company_name ?? '' }} &bull; {{ $reply->sender_email }}</div>
+                            <div class="text-secondary small">
+                                {{ $reply->contact->company_name ?? '' }}
+                                @unless(Auth::user()->isBusinessViewer())
+                                    &bull; {{ $reply->sender_email }}
+                                @endunless
+                            </div>
                         </td>
                         <td>
                             <span class="badge bg-success px-3 py-1">

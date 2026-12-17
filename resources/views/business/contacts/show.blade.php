@@ -14,6 +14,7 @@
             <span class="text-secondary small">{{ $contact->company_name }} &bull; {{ $contact->job_title ?? 'Contact' }}</span>
         </div>
     </div>
+    @unless(Auth::user()->isBusinessViewer())
     <div class="d-flex gap-2">
         <form action="{{ route('business.contacts.score', $contact->id) }}" method="POST">
             @csrf
@@ -25,6 +26,7 @@
             <i class="bi bi-pencil me-1"></i> Edit
         </a>
     </div>
+    @endunless
 </div>
 
 <div class="row g-4">
@@ -56,8 +58,10 @@
             </div>
 
             <div class="border-top p-3 bg-light">
+                @unless(Auth::user()->isBusinessViewer())
                 <div class="small mb-2"><strong>Email:</strong> <a href="mailto:{{ $contact->email }}">{{ $contact->email }}</a></div>
                 <div class="small mb-2"><strong>Phone:</strong> {{ $contact->phone ?? 'Not provided' }}</div>
+                @endunless
                 <div class="small mb-2"><strong>Company:</strong> {{ $contact->company_name ?? 'N/A' }}</div>
                 <div class="small mb-2"><strong>Industry:</strong> {{ $contact->industry ?? 'N/A' }}</div>
                 <div class="small mb-2"><strong>Size:</strong> {{ $contact->company_size ?? 'N/A' }}</div>
@@ -65,6 +69,7 @@
                 @if($contact->website)
                     <div class="small mb-2"><strong>Website:</strong> <a href="{{ $contact->website }}" target="_blank">{{ $contact->website }}</a></div>
                 @endif
+                @unless(Auth::user()->isBusinessViewer())
                 @if($contact->linkedin_url)
                     <div class="small mb-2"><strong>LinkedIn:</strong> <a href="{{ $contact->linkedin_url }}" target="_blank">View Profile</a></div>
                 @endif
@@ -80,6 +85,7 @@
                 @if($contact->tiktok_url)
                     <div class="small"><strong>TikTok:</strong> <a href="{{ $contact->tiktok_url }}" target="_blank">{{ $contact->tiktok_url }}</a></div>
                 @endif
+                @endunless
             </div>
         </div>
 

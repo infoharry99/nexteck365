@@ -47,8 +47,8 @@ class TenantIsolationMiddleware
                 abort(403, 'Read-only access: You can view business activity, but cannot create, edit, or delete records.');
             }
 
-            if ($request->routeIs('*.create', 'business.contacts.edit', 'business.campaigns.edit', 'business.blogs.edit', 'business.social-posts.edit', 'business.accounts.edit')) {
-                abort(403, 'Read-only access: You do not have permission to open creation or editing forms.');
+            if ($request->routeIs('*.create', 'business.imports.*', 'business.contacts.edit', 'business.campaigns.edit', 'business.blogs.edit', 'business.social-posts.edit', 'business.accounts.edit')) {
+                abort(403, 'Read-only access: You do not have permission to open creation, import, or editing forms.');
             }
 
             return $next($request);

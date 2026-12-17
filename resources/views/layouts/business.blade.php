@@ -663,9 +663,11 @@
                 <a href="{{ route('business.contacts.index') }}" class="nav-link {{ request()->routeIs('business.contacts.*') ? 'active' : '' }}" data-menu-item title="Contacts Database">
                     <i class="bi bi-people-fill"></i> <span>Contacts Database</span>
                 </a>
+                @unless(Auth::user()->isBusinessViewer())
                 <a href="{{ route('business.imports.index') }}" class="nav-link {{ request()->routeIs('business.imports.*') ? 'active' : '' }}" data-menu-item title="Import Contacts">
                     <i class="bi bi-file-earmark-spreadsheet-fill"></i> <span>Import Contacts</span>
                 </a>
+                @endunless
                 <a href="{{ route('business.scoring.index') }}" class="nav-link {{ request()->routeIs('business.scoring.*') ? 'active' : '' }}" data-menu-item title="AI Lead Scoring">
                     <i class="bi bi-magic"></i> <span>AI Lead Scoring</span>
                     <span class="badge bg-primary-subtle text-primary ms-auto" style="font-size: 0.65rem;">AI</span>
@@ -791,10 +793,16 @@
         <!-- Main Body Content -->
         <main class="p-4 flex-grow-1">
             @if(Auth::user()->isBusinessViewer())
-                <div class="alert alert-light border border-primary-subtle d-flex align-items-center gap-2 mb-3 py-2 px-3 shadow-sm" style="border-radius: 8px; font-size: 0.85rem;">
-                    <i class="bi bi-eye-fill text-primary"></i>
-                    <span><strong>Read-Only Viewer Mode:</strong> You can view all business dashboards, contacts, campaigns, blogs, social posts, and reports, but cannot modify or create records.</span>
-                </div>
+                <style>
+                    main form[method="POST"] button[type="submit"]:not(.viewer-allow),
+                    main form[method="post"] button[type="submit"]:not(.viewer-allow),
+                    main a[href*="/create"],
+                    main a[href*="/edit"],
+                    main button[data-bs-toggle="modal"],
+                    main .viewer-hide {
+                        display: none !important;
+                    }
+                </style>
             @endif
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert" style="border-radius: 8px;">

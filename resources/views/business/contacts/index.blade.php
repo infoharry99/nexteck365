@@ -132,6 +132,7 @@
 <form action="{{ route('business.contacts.bulk') }}" method="POST" id="bulkForm">
     @csrf
     <div class="card mb-3 p-2 bg-light border d-flex flex-row justify-content-between align-items-center">
+        @unless(Auth::user()->isBusinessViewer())
         <div class="d-flex align-items-center gap-2">
             <span class="small fw-semibold text-secondary">Bulk Actions:</span>
             <select name="action" class="form-select form-select-sm d-inline-block w-auto" id="bulkActionSelect" onchange="toggleBulkActionOptions(this.value)">
@@ -150,6 +151,9 @@
 
             <button type="submit" class="btn btn-navy-cta btn-sm py-1 px-3" onclick="return confirmBulkAction()">Apply</button>
         </div>
+        @else
+        <div></div>
+        @endunless
         <div class="text-secondary small">
             Showing {{ $contacts->firstItem() ?? 0 }} - {{ $contacts->lastItem() ?? 0 }} of {{ $contacts->total() }} contacts
         </div>
@@ -161,7 +165,9 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
+                        @unless(Auth::user()->isBusinessViewer())
                         <th width="40"><input type="checkbox" id="selectAll" class="form-check-input" onclick="toggleSelectAll(this)"></th>
+                        @endunless
                         <th>Contact Name & Title</th>
                         <th>Company & Website</th>
                         <th>Industry & Location</th>
@@ -173,9 +179,11 @@
                 <tbody>
                     @forelse($contacts as $contact)
                         <tr>
+                            @unless(Auth::user()->isBusinessViewer())
                             <td>
                                 <input type="checkbox" name="contact_ids[]" value="{{ $contact->id }}" class="form-check-input contact-checkbox">
                             </td>
+                            @endunless
                             <td>
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="avatar-initial" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe;">
@@ -185,7 +193,9 @@
                                         <a href="{{ route('business.contacts.show', $contact->id) }}" class="fw-bold text-dark text-decoration-none">
                                             {{ $contact->name }}
                                         </a>
+                                        @unless(Auth::user()->isBusinessViewer())
                                         <div class="text-secondary small">{{ $contact->email }}</div>
+                                        @endunless
                                         @if($contact->job_title)
                                             <small class="text-muted"><i class="bi bi-briefcase"></i> {{ $contact->job_title }}</small>
                                         @endif
@@ -230,18 +240,22 @@
                             </td>
                             <td class="text-end pe-3">
                                 <div class="btn-group btn-group-sm">
+                                    @unless(Auth::user()->isBusinessViewer())
                                     <form action="{{ route('business.contacts.score', $contact->id) }}" method="POST" class="d-inline">
                                         @csrf
                                         <button type="submit" class="btn btn-light-outline" title="Run AI Scoring">
                                             <i class="bi bi-magic text-warning"></i>
                                         </button>
                                     </form>
+                                    @endunless
                                     <a href="{{ route('business.contacts.show', $contact->id) }}" class="btn btn-light-outline" title="View CRM Profile">
                                         <i class="bi bi-eye text-primary"></i>
                                     </a>
+                                    @unless(Auth::user()->isBusinessViewer())
                                     <a href="{{ route('business.contacts.edit', $contact->id) }}" class="btn btn-light-outline" title="Edit">
                                         <i class="bi bi-pencil text-secondary"></i>
                                     </a>
+                                    @endunless
                                 </div>
                             </td>
                         </tr>

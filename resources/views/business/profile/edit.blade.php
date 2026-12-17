@@ -117,11 +117,13 @@
             </div>
 
             <!-- Submit Button -->
+            @unless(Auth::user()->isBusinessViewer())
             <div class="d-flex justify-content-end mb-5">
                 <button type="submit" class="btn btn-primary px-5 py-2 fw-semibold shadow-sm">
                     <i class="bi bi-check-circle-fill me-2"></i> Save Business Profile & Update AI Engine
                 </button>
             </div>
+            @endunless
         </form>
     </div>
 </div>
