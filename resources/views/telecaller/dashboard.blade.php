@@ -124,44 +124,6 @@
                             </button>
                         </td>
                     </tr>
-
-                    <!-- Modal for updating status & remark -->
-                    <div class="modal fade" id="updateCallModal{{ $assignment->id }}" tabindex="-1">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <form action="{{ route('telecaller.assignments.update', $assignment->id) }}" method="POST" class="modal-content">
-                                @csrf
-                                @method('PATCH')
-                                <div class="modal-header">
-                                    <h6 class="modal-title fw-bold">
-                                        Update Call: {{ $contact->name ?? 'Contact' }}
-                                    </h6>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="mb-3 p-2 bg-light rounded border small">
-                                        <div><strong>Company:</strong> {{ $contact->company_name ?? 'N/A' }}</div>
-                                        <div><strong>Phone:</strong> {{ $contact->phone ?? 'Not provided' }}</div>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label small fw-bold">Call Status <span class="text-danger">*</span></label>
-                                        <select name="call_status" class="form-select" required>
-                                            @foreach(\App\Models\ContactCallAssignment::STATUSES as $key => $label)
-                                                <option value="{{ $key }}" {{ $assignment->call_status === $key ? 'selected' : '' }}>{{ $label }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label small fw-bold">Call Remark / Notes</label>
-                                        <textarea name="remark" class="form-control" rows="3" placeholder="Enter call summary, customer feedback, or callback time...">{{ $assignment->remark }}</textarea>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
-                                    <button type="submit" class="btn btn-navy-cta btn-sm px-4">Save Status & Remark</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
                 @empty
                     <tr>
                         <td colspan="6" class="text-center py-5 text-muted">
@@ -180,4 +142,45 @@
         </div>
     @endif
 </div>
+
+<!-- Update Call Modals (Placed outside table/card for proper Bootstrap rendering) -->
+@foreach($assignments as $assignment)
+    @php $contact = $assignment->contact; @endphp
+    <div class="modal fade" id="updateCallModal{{ $assignment->id }}" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="{{ route('telecaller.assignments.update', $assignment->id) }}" method="POST" class="modal-content">
+                @csrf
+                @method('PATCH')
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">
+                        Update Call: {{ $contact->name ?? 'Contact' }}
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3 p-2 bg-light rounded border small">
+                        <div><strong>Company:</strong> {{ $contact->company_name ?? 'N/A' }}</div>
+                        <div><strong>Phone:</strong> {{ $contact->phone ?? 'Not provided' }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Call Status <span class="text-danger">*</span></label>
+                        <select name="call_status" class="form-select" required>
+                            @foreach(\App\Models\ContactCallAssignment::STATUSES as $key => $label)
+                                <option value="{{ $key }}" {{ $assignment->call_status === $key ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Call Remark / Notes</label>
+                        <textarea name="remark" class="form-control" rows="3" placeholder="Enter call summary, customer feedback, or callback time...">{{ $assignment->remark }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-navy-cta btn-sm px-4">Save Status & Remark</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endforeach
 @endsection
