@@ -17,5 +17,6 @@ class ExampleTest extends TestCase
         $loginResponse = $this->get('/login');
         $loginResponse->assertStatus(200);
         $loginResponse->assertSee('Rova CRM');
+        $loginResponse->assertDontSee('Demo Quick Login Credentials:');
     }
 }

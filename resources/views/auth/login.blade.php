@@ -63,31 +63,10 @@
                     <label class="form-check-label text-secondary small" for="rememberMe">Remember my session</label>
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                <button type="submit" class="btn btn-primary w-100 py-2">
                     <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Dashboard
                 </button>
             </form>
-
-            <div class="border-top border-secondary border-opacity-25 pt-3 mt-4">
-                <p class="text-secondary small mb-2 fw-semibold">Demo Quick Login Credentials:</p>
-                <div class="d-grid gap-2">
-                    <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('admin@nexteck365.com', 'password123')">
-                        <span class="badge bg-danger me-2">Super Admin</span> admin@nexteck365.com
-                    </button>
-                    <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('admin@cloudsphere.io', 'password123')">
-                        <span class="badge bg-primary me-2">Biz Admin (CloudSphere)</span> admin@cloudsphere.io
-                    </button>
-                    <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('viewer@cloudsphere.io', 'password123')">
-                        <span class="badge bg-info text-dark me-2">Read-Only Viewer</span> viewer@cloudsphere.io
-                    </button>
-                    <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('telecaller@cloudsphere.io', 'password123')">
-                        <span class="badge bg-warning text-dark me-2">Telecaller</span> telecaller@cloudsphere.io
-                    </button>
-                    <button type="button" class="btn btn-outline-light btn-sm text-start" onclick="fillCreds('admin@apexgrowth.com', 'password123')">
-                        <span class="badge bg-success me-2">Biz Admin (Apex Growth)</span> admin@apexgrowth.com
-                    </button>
-                </div>
-            </div>
         </div>
 
         <div class="text-center mt-4">
@@ -95,11 +74,4 @@
         </div>
     </div>
 </div>
-
-<script>
-function fillCreds(email, pass) {
-    document.getElementById('emailInput').value = email;
-    document.getElementById('passwordInput').value = pass;
-}
-</script>
 @endsection
